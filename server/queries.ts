@@ -1,7 +1,7 @@
 import "server-only";
 import { supabase } from "./supabase";
 import { STATE_ABBREVIATIONS } from "@/lib/constants/stateAbbreviations";
-import { haversineDistanceMiles } from "./geo";
+import { orderFacilities } from "./callOrder";
 import type {
   Facility,
   FacilityDetails,
@@ -157,7 +157,7 @@ export async function getUnknownResultsData(
     ...(stateWideCode ? [stateWideCode] : []),
   ];
 
-  const [cfoResult, arrestCoordsResult, orgResult] = await Promise.all([
+  const [cfoResult, arrestCoordsResult, orgResult, callOrderResult] = await Promise.all([
     countyCodes?.length
       ? supabase
           .from("county_field_office")
@@ -182,6 +182,16 @@ export async function getUnknownResultsData(
           .from("org_county_coverage")
           .select("local_orgs(id, organization, org_type, email, phone, url, description, action_text, form_url, response_time, languages, address)")
           .in("county_code", orgCodes)
+      : Promise.resolve({ data: [], error: null }),
+
+    // Precomputed call order for this arrest city (one row per field office the city spans),
+    // built offline by the learned model. Missing table/row => distance sort below.
+    stateAbbr && city
+      ? supabase
+          .from("call_order")
+          .select("field_office, facility_codes")
+          .eq("state", stateAbbr)
+          .eq("place_display", city)
       : Promise.resolve({ data: [], error: null }),
   ]);
 
@@ -234,8 +244,30 @@ export async function getUnknownResultsData(
           .not("facility_display", "is", null)
           .neq("facility_display", "");
 
-  const facResult = await facQuery;
+  const callOrderRows =
+    (callOrderResult as {
+      data: Array<{ field_office: string; facility_codes: string[] | null }> | null;
+      error: unknown;
+    });
+  if (callOrderResult.error) console.error("getUnknownResultsData call_order error:", callOrderResult.error);
+  const callOrder = fieldOfficeAor
+    ? (callOrderRows.data ?? []).find((r) => r.field_office === fieldOfficeAor)?.facility_codes ?? null
+    : null;
+
+  // The learned order can include facilities run by a neighbouring field office that people
+  // arrested here are regularly sent to; fetch those too, alongside the field office's own list.
+  const extraQuery = callOrder?.length
+    ? supabase
+        .from("facilities_live")
+        .select(FACILITY_COLUMNS)
+        .in("facility_code", callOrder)
+        .not("facility_display", "is", null)
+        .neq("facility_display", "")
+    : Promise.resolve({ data: [], error: null });
+
+  const [facResult, extraResult] = await Promise.all([facQuery, extraQuery]);
   if (facResult.error) console.error("getUnknownResultsData facilities error:", facResult.error);
+  if (extraResult.error) console.error("getUnknownResultsData call_order facilities error:", extraResult.error);
 
   const orgs: LocalOrg[] = [];
   const seenIds = new Set<string>();
@@ -245,23 +277,14 @@ export async function getUnknownResultsData(
     if (!seenIds.has(org.id)) { seenIds.add(org.id); orgs.push(org); }
   }
 
-  const rawFacilities = (facResult.data ?? []) as FacilityDetails[];
+  const byCode = new Map<string, FacilityDetails>();
+  for (const f of [
+    ...((facResult.data ?? []) as FacilityDetails[]),
+    ...((extraResult.data ?? []) as FacilityDetails[]),
+  ]) {
+    byCode.set(f.facility_code, f);
+  }
 
-  // Sort by proximity to the arrest city when we know where that is; facilities missing
-  // coordinates sort to the end. Falls back to alphabetical when we have no arrest coords.
-  const facilities = arrestCoords
-    ? [...rawFacilities].sort((a, b) => {
-        const distA =
-          a.latitude != null && a.longitude != null
-            ? haversineDistanceMiles(arrestCoords.lat, arrestCoords.lng, a.latitude, a.longitude)
-            : Infinity;
-        const distB =
-          b.latitude != null && b.longitude != null
-            ? haversineDistanceMiles(arrestCoords.lat, arrestCoords.lng, b.latitude, b.longitude)
-            : Infinity;
-        return distA !== distB ? distA - distB : a.facility_display.localeCompare(b.facility_display);
-      })
-    : [...rawFacilities].sort((a, b) => a.facility_display.localeCompare(b.facility_display));
-
+  const facilities = orderFacilities([...byCode.values()], callOrder, arrestCoords);
   return { facilities, fieldOffice, orgs };
 }
