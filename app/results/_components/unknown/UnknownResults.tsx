@@ -1,32 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { Phone, Search, Users } from "lucide-react";
 import Modal from "@/components/Modal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { FlowState } from "@/lib/flow/types";
-import type { UnknownResultsData } from "@/server/types";
+import type { LocalOrg, UnknownResultsData } from "@/server/types";
 import { ROUTES } from "@/lib/routes";
-import type { Facility, Org, Tab } from "@/app/results/_lib/types";
-import { toFacility, toOrg } from "@/app/results/_lib/mappers";
-import SearchIceTab from "./SearchIceTab";
-import OtherSearchesTab from "./OtherSearchesTab";
+import type { Facility, Tab } from "@/app/results/_lib/types";
+import { toFacility } from "@/app/results/_lib/mappers";
+import SearchOnlineTab from "./SearchOnlineTab";
 import CallFacilitiesTab from "./CallFacilitiesTab";
-import IfFoundTab from "./IfFoundTab";
 import GetHelpTab from "./GetHelpTab";
-import ResultsLayout from "../ResultsLayout";
+import ResultsLayout, { type ResultsTab } from "../ResultsLayout";
 
 // Results when the user doesn't know where the person is held.
 export default function UnknownResults({ flow }: { flow: FlowState }) {
   const { t } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<Tab>("search-ice");
+  const [activeTab, setActiveTab] = useState<Tab>("call-facilities");
   const [accordionOpen, setAccordionOpen] = useState(false);
-  const [arrestInfoOpen, setArrestInfoOpen] = useState(false);
   const [aNumberOpen, setANumberOpen] = useState(false);
-  const [whatToExpectOpen, setWhatToExpectOpen] = useState(false);
   const [facilities, setFacilities] = useState<Facility[] | null>(null);
-  const [orgs, setOrgs] = useState<Org[] | null>(null);
+  const [orgs, setOrgs] = useState<LocalOrg[] | null>(null);
 
   useEffect(() => {
     if (!flow.arrest.state) return;
@@ -41,7 +37,7 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
       .then((r) => (r.ok ? r.json() : { facilities: [], fieldOffice: null, orgs: [] }))
       .then(({ facilities, orgs }: UnknownResultsData) => {
         setFacilities(facilities.map(toFacility));
-        setOrgs(orgs.map(toOrg));
+        setOrgs(orgs);
       })
       .catch(() => {
         setFacilities([]);
@@ -53,12 +49,10 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
     ? `${flow.arrest.city}, ${flow.arrest.state}`
     : flow.arrest.state;
 
-  const TABS: { id: Tab; label: string }[] = [
-    { id: "search-ice", label: t("resultsUnknown.tabs.searchIce") },
-    { id: "other-searches", label: t("resultsUnknown.tabs.otherSearches") },
-    { id: "call-facilities", label: t("resultsUnknown.tabs.callFacilities") },
-    { id: "if-found", label: t("resultsUnknown.tabs.ifFound") },
-    { id: "get-help", label: t("resultsUnknown.tabs.getHelp") },
+  const TABS: ResultsTab<Tab>[] = [
+    { id: "call-facilities", label: t("resultsUnknown.tabs.callFacilities"), icon: Phone },
+    { id: "search-online", label: t("resultsUnknown.tabs.searchOnline"), icon: Search },
+    { id: "get-help", label: t("resultsUnknown.tabs.getHelp"), icon: Users },
   ];
 
   return (
@@ -76,79 +70,33 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
           },
         ]}
         intro={t("resultsUnknown.intro")}
-        notice={
-          <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <h3 className="font-proxima font-bold text-[14px] text-amber-900">
-                {t("resultsUnknown.alert.title")}
-              </h3>
-              <p className="font-proxima text-[14px] text-amber-800">
-                {t("resultsUnknown.alert.body")}
-              </p>
-              <button
-                onClick={() => setArrestInfoOpen(true)}
-                className="font-proxima text-[12px] font-medium text-amber-900 underline"
-              >
-                {t("resultsUnknown.alert.link")}
-              </button>
-            </div>
-          </div>
-        }
         tabs={TABS}
         activeTab={activeTab}
         onTabChange={setActiveTab}
       >
-        {/* ── Tab: Search ICE ────────────────────────────────────────── */}
-        {activeTab === "search-ice" && (
-          <SearchIceTab
-            onANumberClick={() => setANumberOpen(true)}
-            onNavigate={setActiveTab}
-          />
-        )}
-
-        {/* ── Tab: Other Searches ────────────────────────────────────── */}
-        {activeTab === "other-searches" && <OtherSearchesTab onNavigate={setActiveTab} />}
-
         {/* ── Tab: Call Facilities ───────────────────────────────────── */}
         {activeTab === "call-facilities" && (
           <CallFacilitiesTab
             facilities={facilities}
-            arrestLocation={arrestLocation}
             accordionOpen={accordionOpen}
             onToggleAccordion={() => setAccordionOpen((v) => !v)}
             onNavigate={setActiveTab}
           />
         )}
 
-        {/* ── Tab: If You Find Them ─────────────────────────────────── */}
-        {activeTab === "if-found" && <IfFoundTab onNavigate={setActiveTab} />}
+        {/* ── Tab: Search Online ────────────────────────────────────── */}
+        {activeTab === "search-online" && (
+          <SearchOnlineTab onANumberClick={() => setANumberOpen(true)} />
+        )}
 
         {/* ── Tab: Get Help ─────────────────────────────────────────── */}
         {activeTab === "get-help" && (
           <GetHelpTab
             orgs={orgs}
-            onWhatToExpectClick={() => setWhatToExpectOpen(true)}
             onNavigate={setActiveTab}
           />
         )}
       </ResultsLayout>
-
-      {/* ── Modal: What happens after an arrest ─────────────────────── */}
-      <Modal
-        open={arrestInfoOpen}
-        onClose={() => setArrestInfoOpen(false)}
-        title={t("resultsUnknown.modal.arrestInfo.title")}
-      >
-        <div className="space-y-4">
-          <p className="font-proxima text-base text-foreground">
-            {t("resultsUnknown.modal.arrestInfo.p1")}
-          </p>
-          <p className="font-proxima text-base text-foreground">
-            {t("resultsUnknown.modal.arrestInfo.p2")}
-          </p>
-        </div>
-      </Modal>
 
       {/* ── Modal: What is an A-number ──────────────────────────────── */}
       <Modal
@@ -200,33 +148,6 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
         </div>
       </Modal>
 
-      {/* ── Modal: What to expect when you call ─────────────────────── */}
-      <Modal
-        open={whatToExpectOpen}
-        onClose={() => setWhatToExpectOpen(false)}
-        title={t("resultsUnknown.modal.whatToExpect.title")}
-      >
-        <div className="space-y-4">
-          <p className="font-proxima text-base text-foreground">
-            <span className="font-bold">
-              {t("resultsUnknown.modal.whatToExpect.p1.bold")}
-            </span>{" "}
-            {t("resultsUnknown.modal.whatToExpect.p1.body")}
-          </p>
-          <p className="font-proxima text-base text-foreground">
-            <span className="font-bold">
-              {t("resultsUnknown.modal.whatToExpect.p2.bold")}
-            </span>{" "}
-            {t("resultsUnknown.modal.whatToExpect.p2.body")}
-          </p>
-          <p className="font-proxima text-base text-foreground">
-            <span className="font-bold">
-              {t("resultsUnknown.modal.whatToExpect.p3.bold")}
-            </span>{" "}
-            {t("resultsUnknown.modal.whatToExpect.p3.body")}
-          </p>
-        </div>
-      </Modal>
     </>
   );
 }

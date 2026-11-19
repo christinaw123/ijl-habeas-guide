@@ -28,7 +28,6 @@ export const STRINGS: Record<string, string> = {
   // Arrest page
   "arrest.back": "Back",
   "arrest.title": "Where was the person arrested?",
-  "arrest.subtitle": "Select the state and city where the arrest occurred",
   "arrest.state.label": "State",
   "arrest.state.placeholder": "Select a state",
   "arrest.state.error": "Please select a state to continue.",
@@ -36,14 +35,15 @@ export const STRINGS: Record<string, string> = {
   "arrest.city.placeholder": "Type a city name...",
   "arrest.city.loading": "Loading cities…",
   "arrest.city.noResults": "No cities found.",
-  "arrest.city.notListed": "My city isn't listed",
-  "arrest.city.error": "Please select a city, or choose \"My city isn't listed\".",
+  "arrest.city.error": "Please select a city to continue.",
   "arrest.continue": "Continue",
+  "arrest.help.cityNotListed": "Don't see the city?",
+  "arrest.help.cityNotListed.note":
+    "Choose the city closest to where the arrest happened. Your best guess is fine.",
 
   // Detention page (do you know where they are held?)
   "detention.back": "Back",
-  "detention.title": "Do you know where the person is being held?",
-  "detention.subtitle": "Select the option that best describes the situation",
+  "detention.title": "Do you know where the person is detained?",
   "detention.yes": "Yes",
   "detention.no": "No",
   "detention.error": "Please select Yes or No to continue.",
@@ -52,18 +52,18 @@ export const STRINGS: Record<string, string> = {
   // Facility page
   "facility.back": "Back",
   "facility.title": "Where is the person detained?",
-  "facility.subtitle": "Select the location and name of the detention facility.",
   "facility.state.label": "State",
   "facility.state.placeholder": "Select a state",
   "facility.facility.label": "Detention Facility",
   "facility.facility.placeholder": "Select a facility",
+  "facility.facility.search": "Search facilities…",
+  "facility.facility.clear": "Clear facility",
   "facility.facility.noResults": "No facilities found for this state",
   "facility.facility.manual.label": "Other Detention Facility",
   "facility.facility.manual.placeholder": "Enter facility name",
   "facility.error": "Please select the required fields to continue.",
   "facility.continue": "Continue",
-  "facility.help.noFacility": "I don't see the facility",
-  "facility.help.unknownFacility": "I don't know the name of the facility",
+  "facility.help.notListed": "Don't see the facility name?",
   "facility.guidance.title": "How to Find the Facility Name",
   "facility.guidance.intro":
     "If you don't know the name of the detention facility, try these options:",
@@ -131,9 +131,10 @@ export const STRINGS: Record<string, string> = {
   "resultsKnown.modal.commissary.p2":
     "To add money to a commissary account, you can usually do so through a secure online portal, by phone, or by mailing a check or money order to the facility. Contact the facility directly to find out how their commissary system works.",
 
-  // Org card type labels
-  "resultsKnown.org.generalSupport": "General Support",
-  "resultsKnown.org.legalSupport": "Legal Support",
+  // Org card (components/OrgCard.tsx, both results views)
+  "orgCard.generalSupport": "General Support",
+  "orgCard.legalSupport": "Legal Support",
+  "orgCard.intakeForm": "Complete intake form",
 
   // Get Help tab — orgs found
   "resultsKnown.help.heading": "Get help from organizations",
@@ -141,7 +142,6 @@ export const STRINGS: Record<string, string> = {
     "These organizations provide free support for detainees and their families. They may be able to help with community support, legal assistance, contacting the detainee, and other related services.",
   "resultsKnown.help.found.badge":
     "Verified organizations · Free or low-cost services",
-  "resultsKnown.help.found.callLink": "What to expect when you call",
 
   // Get Help tab — no orgs
   "resultsKnown.help.notFound.intro":
@@ -161,16 +161,16 @@ export const STRINGS: Record<string, string> = {
     "If you provide free legal or community support services to immigrants in this area, we’d like to hear from you.",
   "resultsKnown.help.notFound.list.cta": "Request to be listed",
 
-  // What to expect modal
-  "resultsKnown.modal.call.title": "What to expect when you call",
-  "resultsKnown.modal.call.p1.bold": "You may need to wait.",
-  "resultsKnown.modal.call.p1.body":
+  // Get Help tab — "What to expect" accordion
+  "resultsKnown.help.expect.title": "What to expect when you contact an organization",
+  "resultsKnown.help.expect.p1.bold": "You may need to wait.",
+  "resultsKnown.help.expect.p1.body":
     "Many organizations have limited hours and high demand. If you reach voicemail, leave a message and try another organization while you wait.",
-  "resultsKnown.modal.call.p2.bold": "Confirm who you’re speaking with.",
-  "resultsKnown.modal.call.p2.body":
+  "resultsKnown.help.expect.p2.bold": "Confirm who you’re speaking with.",
+  "resultsKnown.help.expect.p2.body":
     "Before sharing details about yourself or your family, make sure you’re speaking with a real organization. If something feels wrong, hang up.",
-  "resultsKnown.modal.call.p3.bold": "Services may be free or low cost.",
-  "resultsKnown.modal.call.p3.body":
+  "resultsKnown.help.expect.p3.bold": "Services may be free or low cost.",
+  "resultsKnown.help.expect.p3.body":
     "Organizations listed here do not charge upfront fees. Some may charge on a sliding scale based on your income. No one should ever ask you for full payment before you meet with them.",
 
   // Legal options tab
@@ -196,81 +196,68 @@ export const STRINGS: Record<string, string> = {
 
   // Results — unknown location — page
   "resultsUnknown.back": "Back",
-  "resultsUnknown.title": "Locate a Detainee",
+  "resultsUnknown.title": "Locate a Person in Detention",
   "resultsUnknown.arrestedIn": "Arrested in:",
   "resultsUnknown.editLocation": "Edit arrest location",
   "resultsUnknown.intro":
-    "We know this is a frightening time. This page will guide you step by step to search for your loved one.",
+    "After an arrest, immigration authorities usually take people to a short-term holding place first. Later, they are moved to a jail or detention center, sometimes in another state.",
 
-  // Alert
-  "resultsUnknown.alert.title": "Important Timing",
-  "resultsUnknown.alert.body":
-    "It can take up to 48 hours for a newly detained person to appear in search tools. If you can't find them right away, try again later.",
-  "resultsUnknown.alert.link": "What happens after an arrest?",
 
   // Tab labels
-  "resultsUnknown.tabs.searchIce": "1. Search ICE",
-  "resultsUnknown.tabs.otherSearches": "2. Try Other Searches",
-  "resultsUnknown.tabs.callFacilities": "3. Call Facilities",
-  "resultsUnknown.tabs.ifFound": "If You Find Them",
+  "resultsUnknown.tabs.callFacilities": "Call Facilities",
+  "resultsUnknown.tabs.searchOnline": "Search Online",
   "resultsUnknown.tabs.getHelp": "Get Help",
 
-  // Search ICE tab
-  "resultsUnknown.searchIce.heading": "Search the ICE Locator",
-  "resultsUnknown.searchIce.intro":
-    "The ICE Detainee Locator lets you search for people currently in ICE custody or who have been in CBP custody for more than 48 hours.",
-  "resultsUnknown.searchIce.gather.heading": "Gather information you'll need.",
-  "resultsUnknown.searchIce.gather.anumber": "A-number",
-  "resultsUnknown.searchIce.gather.anumberLink": "What's an A-number?",
-  "resultsUnknown.searchIce.gather.or": "OR",
-  "resultsUnknown.searchIce.gather.name": "Full exact name",
-  "resultsUnknown.searchIce.gather.dob": "Date of birth",
-  "resultsUnknown.searchIce.gather.country": "Country of birth",
-  "resultsUnknown.searchIce.locator.heading": "Search the ICE Detainee Locator",
-  "resultsUnknown.searchIce.tips.label": "Important search tips",
-  "resultsUnknown.searchIce.tips.1":
+  // Search Online tab
+  "resultsUnknown.searchOnline.heading": "Search online",
+  "resultsUnknown.searchOnline.timingBadge": "Arrests can take 2+ days to appear in search",
+  "resultsUnknown.searchOnline.need.heading": "What you need to search",
+  "resultsUnknown.searchOnline.need.anumber": "A-number",
+  "resultsUnknown.searchOnline.need.anumberLink": "What's an A-number?",
+  "resultsUnknown.searchOnline.need.or": "OR",
+  "resultsUnknown.searchOnline.need.name": "Full exact name",
+  "resultsUnknown.searchOnline.need.dob": "Date of birth",
+  "resultsUnknown.searchOnline.need.country": "Country of birth",
+  "resultsUnknown.searchOnline.ice.heading": "Search the ICE Detainee Locator",
+  "resultsUnknown.searchOnline.ice.intro":
+    "The ICE Detainee Locator lets you search for people currently held by ICE or CBP. It can take 2 days or more for a newly detained person to show up in the ICE Detainee Locator.",
+  "resultsUnknown.searchOnline.ice.tips.label": "Important search tips",
+  "resultsUnknown.searchOnline.ice.tips.1":
     "Spell the name exactly as it appears on government documents.",
-  "resultsUnknown.searchIce.tips.2":
+  "resultsUnknown.searchOnline.ice.tips.2":
     "Try different spellings or name orders if the first search doesn't work.",
-  "resultsUnknown.searchIce.tips.3":
+  "resultsUnknown.searchOnline.ice.tips.3":
     "Try each last name separately if they have more than one.",
-  "resultsUnknown.searchIce.cta": "Open ICE Detainee Locator",
-  "resultsUnknown.searchIce.next": "Try Other Search Tools",
-
-  // Other Searches tab
-  "resultsUnknown.otherSearches.heading": "Other search tools to try",
-  "resultsUnknown.otherSearches.intro":
-    "If the ICE locator didn't return results, try these additional tools.",
-  "resultsUnknown.otherSearches.vine.heading": "Search custody and case records",
-  "resultsUnknown.otherSearches.vine.sub": "(VINE)",
-  "resultsUnknown.otherSearches.vine.intro":
-    "VINE provides updated custody status and criminal case information about people in U.S. jails and prisons. VINE is owned by Equifax, a credit reporting agency. It is free to use. There are two versions of VINE:",
-  "resultsUnknown.otherSearches.vinelink.desc":
-    "enables you to search for people's custody status or criminal case information for non-immigration offenses in any state. You'll need:",
-  "resultsUnknown.otherSearches.vinelink.need1":
-    "the state the person was arrested in and their full name",
-  "resultsUnknown.otherSearches.vinelink.need2": "their ID number",
-  "resultsUnknown.otherSearches.vinelink.cta": "Open VINELink",
-  "resultsUnknown.otherSearches.dhsVinelink.desc":
-    "enables you to search for people's custody status or criminal case information from Department of Homeland Security records. You'll need the person's:",
-  "resultsUnknown.otherSearches.dhsVinelink.need1":
-    "A-number (starts with \"A\" + 9 digits) and country of birth",
-  "resultsUnknown.otherSearches.dhsVinelink.need2a": "full name",
-  "resultsUnknown.otherSearches.dhsVinelink.need2b": "date of birth",
-  "resultsUnknown.otherSearches.dhsVinelink.need2c": "country of birth",
-  "resultsUnknown.otherSearches.dhsVinelink.cta": "Open DHS VINELink",
-  "resultsUnknown.otherSearches.eoir.heading": "Check immigration court records",
-  "resultsUnknown.otherSearches.eoir.sub": "(EOIR ACIS)",
-  "resultsUnknown.otherSearches.eoir.intro":
-    "EOIR Automated Case Information System (ACIS) is a search tool provided by the Executive Office for Immigration Review in the Department of Justice. It provides basic information about the status of certain cases before an immigration court or the Board of Immigration Appeals. You'll need the person's:",
-  "resultsUnknown.otherSearches.eoir.need1":
-    "A-number (starts with \"A\" + 9 digits) and country of birth",
-  "resultsUnknown.otherSearches.eoir.cta": "Open EOIR ACIS",
+  "resultsUnknown.searchOnline.ice.cta": "Open ICE Detainee Locator",
+  "resultsUnknown.searchOnline.other.heading": "Other search tools to try",
+  "resultsUnknown.searchOnline.vine.heading": "Search VINELink",
+  "resultsUnknown.searchOnline.vine.intro":
+    "VINELink is a free website that shows people held in many U.S. jails. Some jails also hold people for ICE.",
+  "resultsUnknown.searchOnline.vine.howTo": "How to use VINELink",
+  "resultsUnknown.searchOnline.vine.step1":
+    "You do not need to create an account or give any information about yourself",
+  "resultsUnknown.searchOnline.vine.step2":
+    "Select the state where the person was arrested or is being held",
+  "resultsUnknown.searchOnline.vine.step3": "Click the \"Search for Someone\" button",
+  "resultsUnknown.searchOnline.vine.step4": "Select that you are searching for \"An Offender\"",
+  "resultsUnknown.searchOnline.vine.step5": "Where it says \"whose,\" select \"Name\"",
+  "resultsUnknown.searchOnline.vine.step6":
+    "Try different spellings and orders of the first and last names",
+  "resultsUnknown.searchOnline.vine.cta": "Open VINELink",
+  "resultsUnknown.searchOnline.eoir.heading": "Check Immigration Court Records",
+  "resultsUnknown.searchOnline.eoir.intro":
+    "The EOIR Automated Case Information System (ACIS) is a search tool provided by the government. If the person has a court date, it shows the date and city. This can tell you what part of the country they are in. It does not show which jail they are in. If the person was moved, the court city may be out of date.",
+  "resultsUnknown.searchOnline.eoir.cta": "Open EOIR ACIS",
+  "resultsUnknown.searchOnline.found.title": "Found the person?",
+  "resultsUnknown.searchOnline.found.step1": "Take a screenshot of the search result and save it.",
+  "resultsUnknown.searchOnline.found.step2": "Call the jail to confirm they are there.",
+  "resultsUnknown.searchOnline.found.step3.link": "Select the facility name",
+  "resultsUnknown.searchOnline.found.step3.suffix": "to find legal help and other resources.",
 
   // Call Facilities tab
-  "resultsUnknown.callFacilities.heading": "Call detention facilities directly",
+  "resultsUnknown.callFacilities.heading": "Call jails and detention centers",
   "resultsUnknown.callFacilities.intro":
-    "If online searches don't work, you can call the ICE detention facilities directly to ask if the person is being held there.",
+    "People are often first held near where they were arrested. Call the places in order, starting at the top. The person may be moved farther away later.",
   "resultsUnknown.callFacilities.accordion.title":
     "How to call a detention facility",
   "resultsUnknown.callFacilities.accordion.intro":
@@ -292,39 +279,32 @@ export const STRINGS: Record<string, string> = {
     "You do not need to give your own name or any personal information to ask if someone is detained.",
   "resultsUnknown.callFacilities.accordion.rights.2":
     "Facility staff cannot ask for your immigration status.",
-  "resultsUnknown.callFacilities.facilitiesIntro":
-    "These facilities often hold people arrested in",
   "resultsUnknown.callFacilities.noResults": "No facilities found for this area.",
-  "resultsUnknown.callFacilities.next": "If You Find Them",
-
-  // If Found tab
-  "resultsUnknown.ifFound.heading": "If you find them",
-  "resultsUnknown.ifFound.intro":
-    "Take these important steps once you locate the person.",
-  "resultsUnknown.ifFound.step1": "Take a screenshot of the search result and save it.",
-  "resultsUnknown.ifFound.step2":
-    "Call the facility directly to confirm they are actually there.",
-  "resultsUnknown.ifFound.step3.link": "Return to add their location",
-  "resultsUnknown.ifFound.step3.suffix":
-    "to get specific resources and free legal aid for that facility.",
-  "resultsUnknown.ifFound.next": "Get Help",
+  "resultsUnknown.callFacilities.notFound.title": "Didn't find the person?",
+  "resultsUnknown.callFacilities.notFound.link": "Search online",
+  "resultsUnknown.callFacilities.notFound.suffix": "for more ways to find them.",
+  "resultsUnknown.callFacilities.found.title": "Found the person?",
+  "resultsUnknown.callFacilities.found.link": "Select the facility name",
+  "resultsUnknown.callFacilities.found.suffix": "to find legal help and other resources.",
 
   // Get Help tab
-  "resultsUnknown.getHelp.heading": "Need help with your search?",
+  "resultsUnknown.getHelp.heading": "Get help with your search",
   "resultsUnknown.getHelp.intro":
-    "If you weren't able to find your person using the tools above, these local organizations may be able to assist you.",
+    "These organizations are near where the arrest happened. They may help you find the person. Some also give legal help.",
   "resultsUnknown.getHelp.badge": "Verified organizations · Free or low-cost services",
-  "resultsUnknown.getHelp.callLink": "What to expect when you call",
   "resultsUnknown.getHelp.noResults": "No organizations found for this area.",
-  "resultsUnknown.getHelp.org.generalSupport": "GENERAL SUPPORT",
-  "resultsUnknown.getHelp.org.legalSupport": "LEGAL SUPPORT",
+  "resultsUnknown.getHelp.expect.title": "What to expect when you contact an organization",
+  "resultsUnknown.getHelp.expect.p1.bold": "You may need to wait.",
+  "resultsUnknown.getHelp.expect.p1.body":
+    "Many organizations have limited hours and high demand. If you reach voicemail, leave a message and try another organization while you wait.",
+  "resultsUnknown.getHelp.expect.p2.bold": "Confirm who you're speaking with.",
+  "resultsUnknown.getHelp.expect.p2.body":
+    "Before sharing details about yourself or your family, make sure you're speaking with a real organization. If something feels wrong, hang up.",
+  "resultsUnknown.getHelp.expect.p3.bold": "Services are always free.",
+  "resultsUnknown.getHelp.expect.p3.body":
+    "You should never be asked for payment. Scammers sometimes pretend to be lawyers or immigration workers — if anyone asks for money, do not pay them.",
 
   // Modals
-  "resultsUnknown.modal.arrestInfo.title": "What happens after an arrest",
-  "resultsUnknown.modal.arrestInfo.p1":
-    "When someone is detained by immigration authorities, they are usually taken to a local processing center first.",
-  "resultsUnknown.modal.arrestInfo.p2":
-    "It can take 24 to 48 hours for their information to appear in online search systems. If you can't find them immediately, keep trying.",
   "resultsUnknown.modal.aNumber.title": "What is an A-number?",
   "resultsUnknown.modal.aNumber.p1":
     "The A-number (Alien Registration Number) is a 9-digit number starting with “A” assigned by immigration.",
@@ -334,16 +314,6 @@ export const STRINGS: Record<string, string> = {
   "resultsUnknown.modal.aNumber.noNumber": "Don't have an A-number?",
   "resultsUnknown.modal.aNumber.noNumberDesc":
     "You can still search using their full name, country of birth, and date of birth.",
-  "resultsUnknown.modal.whatToExpect.title": "What to expect when you call",
-  "resultsUnknown.modal.whatToExpect.p1.bold": "You may need to wait.",
-  "resultsUnknown.modal.whatToExpect.p1.body":
-    "Many organizations have limited hours and high demand. If you reach voicemail, leave a message and try another organization while you wait.",
-  "resultsUnknown.modal.whatToExpect.p2.bold": "Confirm who you're speaking with.",
-  "resultsUnknown.modal.whatToExpect.p2.body":
-    "Before sharing details about yourself or your family, make sure you're speaking with a real organization. If something feels wrong, hang up.",
-  "resultsUnknown.modal.whatToExpect.p3.bold": "Services are always free.",
-  "resultsUnknown.modal.whatToExpect.p3.body":
-    "You should never be asked for payment. Scammers sometimes pretend to be lawyers or immigration workers — if anyone asks for money, do not pay them.",
 
   // Shared nav labels
   "resultsUnknown.nav.back": "Back",
@@ -393,11 +363,10 @@ export const STRINGS: Record<string, string> = {
 
   // Footer
   "footer.legal":
-    "This tool provides general legal information, not legal advice.",
+    "This site provides general information, not legal advice.",
   "footer.translation":
-    "We've made this tool available in multiple languages using automated translation. Translations may not be perfect. If something doesn't make sense, try switching to English or get help in your language.",
+    "Translations on this site may not be perfect. If something doesn't make sense, try switching to English or get help in your language.",
   "footer.org": "Legal or community organization?",
   "footer.org.link": "Get listed here",
-  "footer.copyright":
-    "© 2026 Immigrant Justice Lab at University of Michigan + Michigan Immigrant Rights Center (MIRC)",
+  "footer.copyright": "© 2026 Immigrant Justice Lab Michigan Immigrant Rights Center (MIRC)",
 };

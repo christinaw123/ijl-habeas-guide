@@ -1,47 +1,47 @@
 "use client";
 
-import { Phone, Globe, MapPin, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Phone, ExternalLink, MapPin, ChevronDown } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { sanitizeUrl } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 import type { Tab, Facility } from "@/app/results/_lib/types";
 
 export default function CallFacilitiesTab({
   facilities,
-  arrestLocation,
   accordionOpen,
   onToggleAccordion,
   onNavigate,
 }: {
   facilities: Facility[] | null;
-  arrestLocation: string;
   accordionOpen: boolean;
   onToggleAccordion: () => void;
   onNavigate: (tab: Tab) => void;
 }) {
   const { t } = useLanguage();
   return (
-    <div className="space-y-6">
-      <h2 className="oswald font-medium text-[24px] ijl-title-color">
+    <div>
+      <h2 className="oswald pb-4 text-[24px] font-medium leading-[31px] ijl-title-color">
         {t("resultsUnknown.callFacilities.heading")}
       </h2>
-      <p className="font-proxima text-[18px] text-foreground">
+      <p className="pb-3 font-proxima text-[16px] leading-[23px] text-foreground">
         {t("resultsUnknown.callFacilities.intro")}
       </p>
 
       {/* Accordion: How to call */}
-      <div className="border border-(--ijl-border) rounded-[10px] bg-white shadow-sm overflow-hidden">
+      <div className="mt-6 mb-3 overflow-hidden rounded-2xl bg-(--ijl-callout-bg)">
         <button
           onClick={onToggleAccordion}
-          className="w-full flex items-center justify-between px-6 py-4 font-proxima text-[18px] font-bold text-foreground hover:bg-(--ijl-cta-bg) transition-colors text-start"
+          className="flex w-full items-start justify-between gap-4 px-6 py-4 text-start font-proxima text-[16px] font-bold leading-[23px] text-(--ijl-callout-title)"
           aria-expanded={accordionOpen}
         >
           {t("resultsUnknown.callFacilities.accordion.title")}
           <ChevronDown
-            className={`w-5 h-5 text-(--ijl-muted) transition-transform shrink-0 ms-2 ${
+            className={`mt-0.5 h-4 w-4 shrink-0 text-foreground transition-transform ${
               accordionOpen ? "rotate-180" : ""
             }`}
+            aria-hidden
           />
         </button>
         {accordionOpen && (
@@ -53,7 +53,7 @@ export default function CallFacilitiesTab({
               <h4 className="font-proxima font-bold text-base text-foreground">
                 {t("resultsUnknown.callFacilities.accordion.whatToSay")}
               </h4>
-              <div className="bg-[#F5F5F4] rounded-lg p-4">
+              <div className="bg-white rounded-lg p-4">
                 <p className="font-proxima text-base text-foreground italic">
                   {t("resultsUnknown.callFacilities.accordion.script")}
                 </p>
@@ -70,7 +70,7 @@ export default function CallFacilitiesTab({
                 <li>{t("resultsUnknown.callFacilities.accordion.tips.4")}</li>
               </ul>
             </div>
-            <div className="bg-[#F5F5F4] rounded-lg p-4 space-y-2">
+            <div className="bg-white rounded-lg p-4 space-y-2">
               <h4 className="font-proxima font-bold text-base text-foreground">
                 {t("resultsUnknown.callFacilities.accordion.rights.title")}
               </h4>
@@ -83,75 +83,94 @@ export default function CallFacilitiesTab({
         )}
       </div>
 
-      {/* Facilities intro */}
-      <p className="font-proxima text-base text-foreground italic">
-        {t("resultsUnknown.callFacilities.facilitiesIntro")} {arrestLocation}
-      </p>
-
       {/* Facility cards */}
       {facilities === null ? (
         <Spinner className="py-8" />
       ) : facilities.length === 0 ? (
-        <p className="font-proxima text-base text-(--ijl-muted)">
+        <p className="pt-6 font-proxima text-base text-(--ijl-muted)">
           {t("resultsUnknown.callFacilities.noResults")}
         </p>
       ) : (
-      <div className="space-y-4">
-        {facilities.map((facility) => (
-          <div
-            key={facility.id}
-            className="border border-(--ijl-border) rounded-[10px] bg-white shadow-sm p-6 space-y-2"
-          >
-            <h3 className="font-proxima font-bold text-[18px] text-foreground">
-              {facility.name}
-            </h3>
-            <div className="flex items-start gap-2">
-              <MapPin className="w-4 h-4 text-(--ijl-muted) mt-1 shrink-0" />
-              <div className="font-proxima text-base text-(--ijl-muted)">
-                {facility.address.map((line) => (
-                  <div key={line}><bdi dir="ltr">{line}</bdi></div>
-                ))}
-              </div>
-            </div>
-            {facility.phone && (
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-(--ijl-muted) shrink-0" />
-                <a
-                  href={`tel:${facility.phone}`}
-                  className="font-proxima text-base text-(--ijl-muted) hover:text-foreground"
-                >
-                  <bdi dir="ltr">{facility.phoneDisplay}</bdi>
-                </a>
-              </div>
-            )}
-            {sanitizeUrl(facility.url) && (
-              <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-(--ijl-muted) shrink-0" />
-                <a
-                  href={sanitizeUrl(facility.url)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-proxima text-base text-(--ijl-accent) hover:underline"
-                >
-                  {facility.urlDisplay}
-                </a>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+        // Server order: distance from the arrest city (alphabetical without a city).
+        <div className="space-y-4 pt-6">
+          {facilities.map((f) => (
+            <FacilityCard key={f.id} facility={f} />
+          ))}
+        </div>
       )}
 
-      {/* Bottom nav */}
-      <div className="flex justify-between items-center pt-2">
-        <Button variant="ghost" onClick={() => onNavigate("other-searches")}>
-          <ArrowLeft className="w-4 h-4 rtl:-scale-x-100" />
-          {t("resultsUnknown.nav.back")}
-        </Button>
-        <Button onClick={() => onNavigate("if-found")}>
-          {t("resultsUnknown.callFacilities.next")}
-          <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
-        </Button>
+      {/* Next steps */}
+      <div className="grid gap-3 pt-6 sm:grid-cols-2">
+        <div className="rounded-2xl bg-(--ijl-callout-bg) px-4 py-3 font-proxima text-[16px] leading-[23px]">
+          <p className="pb-1 font-bold leading-[22px] text-(--ijl-callout-title)">
+            {t("resultsUnknown.callFacilities.notFound.title")}
+          </p>
+          <p className="text-(--ijl-purple)">
+            <button
+              type="button"
+              onClick={() => onNavigate("search-online")}
+              className="underline hover:no-underline"
+            >
+              {t("resultsUnknown.callFacilities.notFound.link")}
+            </button>{" "}
+            {t("resultsUnknown.callFacilities.notFound.suffix")}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-(--ijl-callout-bg) px-4 py-3 font-proxima text-[16px] leading-[23px]">
+          <p className="pb-1 font-bold leading-[22px] text-(--ijl-callout-title)">
+            {t("resultsUnknown.callFacilities.found.title")}
+          </p>
+          <p className="text-(--ijl-purple)">
+            <Link href={ROUTES.facility} className="font-medium underline hover:no-underline">
+              {t("resultsUnknown.callFacilities.found.link")}
+            </Link>{" "}
+            {t("resultsUnknown.callFacilities.found.suffix")}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FacilityCard({ facility }: { facility: Facility }) {
+  return (
+    <div className="rounded-[10px] bg-(--ijl-card-gray) p-6">
+      <h3 className="font-proxima text-[18px] font-bold leading-[25px] text-foreground">
+        {facility.name}
+      </h3>
+      <div className="pt-3 font-proxima text-[16px] leading-[23px]">
+        <div className="flex items-start gap-2">
+          <MapPin className="mt-1 h-4 w-4 shrink-0 text-(--ijl-text-secondary)" aria-hidden />
+          <div className="text-(--ijl-text-secondary)">
+            {facility.address.map((line) => (
+              <div key={line}><bdi dir="ltr">{line}</bdi></div>
+            ))}
+          </div>
+        </div>
+        {facility.phone && (
+          <div className="flex items-center gap-2 pt-2">
+            <Phone className="h-4 w-4 shrink-0 text-(--ijl-text-secondary)" aria-hidden />
+            <a
+              href={`tel:${facility.phone}`}
+              className="text-(--ijl-purple) hover:underline"
+            >
+              <bdi dir="ltr">{facility.phoneDisplay}</bdi>
+            </a>
+          </div>
+        )}
+        {sanitizeUrl(facility.url) && (
+          <div className="flex items-center gap-2 pt-2">
+            <ExternalLink className="h-4 w-4 shrink-0 text-(--ijl-text-secondary)" aria-hidden />
+            <a
+              href={sanitizeUrl(facility.url)!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-w-0 break-words text-(--ijl-purple) hover:underline"
+            >
+              <bdi dir="ltr">{facility.urlDisplay}</bdi>
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );

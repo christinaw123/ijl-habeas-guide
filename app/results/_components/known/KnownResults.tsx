@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Phone, Scale, Users } from "lucide-react";
 import Modal from "@/components/Modal";
 import { Spinner } from "@/components/ui/spinner";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { FlowState } from "@/lib/flow/types";
 import type { ResultsData } from "@/server/types";
 import { ROUTES } from "@/lib/routes";
-import ResultsLayout from "../ResultsLayout";
+import ResultsLayout, { type ResultsTab } from "../ResultsLayout";
 import ContactTab from "./ContactTab";
 import GetHelpFoundTab from "./GetHelpFoundTab";
 import GetHelpNotFoundTab from "./GetHelpNotFoundTab";
@@ -21,7 +22,6 @@ export default function KnownResults({ flow }: { flow: FlowState }) {
 
   const [activeTab, setActiveTab] = useState<Tab>("contact-person");
   const [showCommissaryModal, setShowCommissaryModal] = useState(false);
-  const [showCallModal, setShowCallModal] = useState(false);
 
   const [results, setResults] = useState<ResultsData | null | undefined>(
     undefined
@@ -44,10 +44,10 @@ export default function KnownResults({ flow }: { flow: FlowState }) {
   const orgs = results?.orgs ?? [];
   const hasOrgs = orgs.length > 0;
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "contact-person", label: t("resultsKnown.tab.contact") },
-    { id: "get-help", label: t("resultsKnown.tab.help") },
-    { id: "legal-options", label: t("resultsKnown.tab.legal") },
+  const tabs: ResultsTab<Tab>[] = [
+    { id: "contact-person", label: t("resultsKnown.tab.contact"), icon: Phone },
+    { id: "get-help", label: t("resultsKnown.tab.help"), icon: Users },
+    { id: "legal-options", label: t("resultsKnown.tab.legal"), icon: Scale },
   ];
 
   return (
@@ -89,10 +89,7 @@ export default function KnownResults({ flow }: { flow: FlowState }) {
             )}
             {activeTab === "get-help" &&
               (hasOrgs ? (
-                <GetHelpFoundTab
-                  orgs={orgs}
-                  onCallModalClick={() => setShowCallModal(true)}
-                />
+                <GetHelpFoundTab orgs={orgs} />
               ) : (
                 <GetHelpNotFoundTab />
               ))}
@@ -118,27 +115,6 @@ export default function KnownResults({ flow }: { flow: FlowState }) {
         </div>
       </Modal>
 
-      {/* What to expect modal */}
-      <Modal
-        open={showCallModal}
-        onClose={() => setShowCallModal(false)}
-        title={t("resultsKnown.modal.call.title")}
-      >
-        <div className="space-y-4 font-proxima text-[16px] text-foreground">
-          <p>
-            <span className="font-bold">{t("resultsKnown.modal.call.p1.bold")}</span>{" "}
-            {t("resultsKnown.modal.call.p1.body")}
-          </p>
-          <p>
-            <span className="font-bold">{t("resultsKnown.modal.call.p2.bold")}</span>{" "}
-            {t("resultsKnown.modal.call.p2.body")}
-          </p>
-          <p>
-            <span className="font-bold">{t("resultsKnown.modal.call.p3.bold")}</span>{" "}
-            {t("resultsKnown.modal.call.p3.body")}
-          </p>
-        </div>
-      </Modal>
     </>
   );
 }

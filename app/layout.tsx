@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr">
       <body
-        className={`${oswald.variable} min-h-screen flex flex-col bg-white`}
+        className={`${oswald.variable} min-h-screen flex flex-col bg-white antialiased`}
       >
         <LanguageProvider>
           <SelectScrollFix />

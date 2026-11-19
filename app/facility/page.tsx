@@ -1,30 +1,26 @@
 "use client";
 
-import BackButton from "@/components/layout/BackButton";
+import QuestionLayout, { QuestionError, QuestionField, QuestionHelp } from "@/components/layout/QuestionLayout";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useFlowState } from "@/lib/flow/useFlowState";
 import type { Facility } from "@/server/types";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { MapPin } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { StateCombobox } from "@/components/ui/state-combobox";
 import { Spinner } from "@/components/ui/spinner";
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
+import { FIELD_INPUT_CLASS, SearchCombobox } from "@/components/ui/search-combobox";
 
 export default function FacilityPage() {
   const router = useRouter();
   const { flow, setFlow, hydrated } = useFlowState();
   const [touched, setTouched] = useState(false);
+  // "Don't see the facility name?": swap the dropdown for a free-text field
+  // and show tips for finding the name.
   const [showManualEntry, setShowManualEntry] = useState(false);
   const [manualFacilityName, setManualFacilityName] = useState("");
-  const [showGuidance, setShowGuidance] = useState(false);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -90,202 +86,118 @@ export default function FacilityPage() {
     router.push(ROUTES.results);
   };
 
-  const handleNoFacility = () => {
+  const handleNotListed = () => {
     setShowManualEntry(true);
-    setShowGuidance(false);
     setFlow((prev) => ({
       ...prev,
       detention: { ...prev.detention, facilityId: null },
     }));
   };
 
-  const handleUnknownFacility = () => {
-    setShowGuidance(true);
+  const resetManualEntry = () => {
     setShowManualEntry(false);
+    setManualFacilityName("");
   };
 
   return (
-    <div className="bg-white">
-      <BackButton href={ROUTES.detention} label={t("facility.back")} />
-
-      <div className="flex-1 px-4 py-8 sm:py-12">
-        <div className="mx-auto max-w-2xl">
-          {/* Hero */}
-          <div className="text-center mb-8">
-            <MapPin className="mx-auto mb-4 h-12 w-12 text-(--ijl-light-gold-200)" />
-            <h1 className="oswald text-[32px] font-medium text-(--ijl-title) mb-3">
-              {t("facility.title")}
-            </h1>
-            <p className="font-proxima text-[16px] text-(--ijl-accent)">
-              {t("facility.subtitle")}
-            </p>
-          </div>
-
-          {/* Card */}
-          <div className="rounded-lg border border-(--ijl-border) bg-white p-6 sm:p-8 shadow-sm">
-            <div className="space-y-6">
-              {/* State */}
-              <div className="space-y-2">
-                <label className="font-proxima text-[14px] text-foreground">
-                  {t("facility.state.label")}
-                </label>
-                <StateCombobox
-                  value={flow.detention.detainedState ?? null}
-                  placeholder={t("facility.state.placeholder")}
-                  onValueChange={(value) => {
-                    setFlow((prev) => ({
-                      ...prev,
-                      detention: {
-                        ...prev.detention,
-                        detainedState: value || null,
-                        facilityId: null,
-                      },
-                    }));
-                    setShowManualEntry(false);
-                    setManualFacilityName("");
-                    setShowGuidance(false);
-                  }}
-                  onClear={() => {
-                    setFlow((prev) => ({
-                      ...prev,
-                      detention: {
-                        ...prev.detention,
-                        detainedState: null,
-                        facilityId: null,
-                      },
-                    }));
-                    setShowManualEntry(false);
-                    setManualFacilityName("");
-                    setShowGuidance(false);
-                  }}
-                />
-              </div>
-
-              {/* Facility dropdown (hidden when manual entry is active) */}
-              {hasState && !showManualEntry && (
-                <div className="space-y-2">
-                  <label className="font-proxima text-[14px] text-foreground">
-                    {t("facility.facility.label")}
-                  </label>
-                  <Select
-                    value={flow.detention.facilityId ?? ""}
-                    onValueChange={(value) =>
-                      setFlow((prev) => ({
-                        ...prev,
-                        detention: { ...prev.detention, facilityId: value || null },
-                      }))
-                    }
-                  >
-                    <SelectTrigger aria-label={t("facility.facility.label")}>
-                      <SelectValue placeholder={t("facility.facility.placeholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {loadingFacilities ? (
-                        <Spinner size="sm" className="py-3" />
-                      ) : facilities.length === 0 ? (
-                        <div className="px-3 py-2 text-sm text-(--ijl-muted) font-proxima">
-                          {t("facility.facility.noResults")}
-                        </div>
-                      ) : (
-                        facilities.map((f) => (
-                          <SelectItem key={f.id} value={f.id}>
-                            {f.name}
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Manual facility name input */}
-              {showManualEntry && hasState && (
-                <div className="space-y-2">
-                  <label
-                    htmlFor="manual-facility"
-                    className="font-proxima text-[14px] text-foreground"
-                  >
-                    {t("facility.facility.manual.label")}
-                  </label>
-                  <input
-                    id="manual-facility"
-                    type="text"
-                    value={manualFacilityName}
-                    onChange={(e) => setManualFacilityName(e.target.value.slice(0, 300))}
-                    maxLength={300}
-                    placeholder={t("facility.facility.manual.placeholder")}
-                    className="w-full rounded-lg border border-(--ijl-border) bg-white px-4 py-3 font-proxima text-[16px] text-foreground placeholder:text-(--ijl-muted) focus:outline-none focus:ring-2 focus:ring-(--ijl-accent)"
-                  />
-                </div>
-              )}
-
-              {touched && !valid && (
-                <p className="text-sm font-proxima text-red-600">
-                  {t("facility.error")}
-                </p>
-              )}
-
-              {/* Continue */}
-              <button
-                type="button"
-                onClick={onContinue}
-                className={[
-                  "w-full rounded-[10px] py-3 font-proxima font-semibold transition-colors",
-                  valid
-                    ? "bg-(--ijl-light-gold-200) text-(--ijl-light-blue-800) hover:bg-(--ijl-gold-hover) active:bg-(--ijl-gold-pressed)"
-                    : "bg-(--ijl-disabled-bg) text-(--ijl-disabled-text) cursor-not-allowed",
-                ].join(" ")}
-              >
-                {t("facility.continue")}
-              </button>
+    <QuestionLayout
+      backHref={ROUTES.detention}
+      backLabel={t("facility.back")}
+      icon={MapPin}
+      title={t("facility.title")}
+      continueLabel={t("facility.continue")}
+      canContinue={valid}
+      onContinue={onContinue}
+      belowCard={
+        hasState && (
+          <QuestionHelp
+            linkLabel={t("facility.help.notListed")}
+            open={showManualEntry}
+            onOpen={handleNotListed}
+          >
+            <h3 className="oswald mb-3 text-xl font-medium text-(--ijl-title)">
+              {t("facility.guidance.title")}
+            </h3>
+            <div className="space-y-3">
+              <p>{t("facility.guidance.intro")}</p>
+              <ul className="list-disc space-y-2 ps-5">
+                <li>{t("facility.guidance.tip1")}</li>
+                <li>{t("facility.guidance.tip2")}</li>
+                <li>{t("facility.guidance.tip3")}</li>
+                <li>{t("facility.guidance.tip4")}</li>
+                <li>{t("facility.guidance.tip5")}</li>
+              </ul>
+              <p className="mt-4">{t("facility.guidance.outro")}</p>
             </div>
-          </div>
+          </QuestionHelp>
+        )
+      }
+    >
+      <QuestionField label={t("facility.state.label")} htmlFor="facility-state">
+        <StateCombobox
+          id="facility-state"
+          value={flow.detention.detainedState ?? null}
+          placeholder={t("facility.state.placeholder")}
+          onValueChange={(value) => {
+            setFlow((prev) => ({
+              ...prev,
+              detention: { ...prev.detention, detainedState: value || null, facilityId: null },
+            }));
+            resetManualEntry();
+          }}
+          onClear={() => {
+            setFlow((prev) => ({
+              ...prev,
+              detention: { ...prev.detention, detainedState: null, facilityId: null },
+            }));
+            resetManualEntry();
+          }}
+        />
+      </QuestionField>
 
-          {/* Help options — only shown once a state is selected */}
-          {hasState && (
-            <div className="mt-6 text-center space-y-2 text-sm font-proxima">
-              <div>
-                <button
-                  type="button"
-                  onClick={handleNoFacility}
-                  className="text-(--ijl-accent) hover:underline"
-                >
-                  {t("facility.help.noFacility")}
-                </button>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={handleUnknownFacility}
-                  className="text-(--ijl-accent) hover:underline"
-                >
-                  {t("facility.help.unknownFacility")}
-                </button>
-              </div>
-            </div>
-          )}
+      {/* Facility dropdown (replaced by a text field once "not listed" is chosen) */}
+      {hasState && !showManualEntry && (
+        <QuestionField label={t("facility.facility.label")} htmlFor="facility-name">
+          <SearchCombobox
+            id="facility-name"
+            options={facilities.map((f) => ({ value: f.id, label: f.name }))}
+            value={flow.detention.facilityId}
+            placeholder={t("facility.facility.placeholder")}
+            searchPlaceholder={t("facility.facility.search")}
+            noResultsText={t("facility.facility.noResults")}
+            clearLabel={t("facility.facility.clear")}
+            loading={loadingFacilities ? <Spinner size="sm" className="py-3" /> : undefined}
+            onValueChange={(value) =>
+              setFlow((prev) => ({
+                ...prev,
+                detention: { ...prev.detention, facilityId: value || null },
+              }))
+            }
+            onClear={() =>
+              setFlow((prev) => ({
+                ...prev,
+                detention: { ...prev.detention, facilityId: null },
+              }))
+            }
+          />
+        </QuestionField>
+      )}
 
-          {/* Guidance panel */}
-          {showGuidance && (
-            <div className="mt-6 rounded-lg border border-(--ijl-border) bg-(--ijl-cta-bg) p-6">
-              <h3 className="oswald text-xl font-medium text-(--ijl-title) mb-3">
-                {t("facility.guidance.title")}
-              </h3>
-              <div className="space-y-3 font-proxima text-sm text-foreground">
-                <p>{t("facility.guidance.intro")}</p>
-                <ul className="list-disc ps-5 space-y-2">
-                  <li>{t("facility.guidance.tip1")}</li>
-                  <li>{t("facility.guidance.tip2")}</li>
-                  <li>{t("facility.guidance.tip3")}</li>
-                  <li>{t("facility.guidance.tip4")}</li>
-                  <li>{t("facility.guidance.tip5")}</li>
-                </ul>
-                <p className="mt-4">{t("facility.guidance.outro")}</p>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+      {hasState && showManualEntry && (
+        <QuestionField label={t("facility.facility.manual.label")} htmlFor="manual-facility">
+          <input
+            id="manual-facility"
+            type="text"
+            value={manualFacilityName}
+            onChange={(e) => setManualFacilityName(e.target.value.slice(0, 300))}
+            maxLength={300}
+            placeholder={t("facility.facility.manual.placeholder")}
+            className={cn(FIELD_INPUT_CLASS, "text-foreground")}
+          />
+        </QuestionField>
+      )}
+
+      {touched && !valid && <QuestionError>{t("facility.error")}</QuestionError>}
+    </QuestionLayout>
   );
 }

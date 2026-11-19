@@ -1,45 +1,34 @@
 "use client";
 
-import { Phone, Scale, Users, Clock, ExternalLink, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { sanitizeUrl } from "@/lib/utils";
-import type { Tab, Org } from "@/app/results/_lib/types";
+import OrgCard from "@/components/OrgCard";
+import GetHelpHeader from "../GetHelpHeader";
+import type { Tab } from "@/app/results/_lib/types";
+import type { LocalOrg } from "@/server/types";
 
 export default function GetHelpTab({
   orgs,
-  onWhatToExpectClick,
   onNavigate,
 }: {
-  orgs: Org[] | null;
-  onWhatToExpectClick: () => void;
+  orgs: LocalOrg[] | null;
   onNavigate: (tab: Tab) => void;
 }) {
   const { t } = useLanguage();
   return (
     <div className="space-y-6">
-      <h2 className="oswald font-medium text-[24px] ijl-title-color">
-        {t("resultsUnknown.getHelp.heading")}
-      </h2>
-      <p className="font-proxima text-[18px] text-foreground">
-        {t("resultsUnknown.getHelp.intro")}
-      </p>
-
-      {/* Badge + modal link */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex items-center gap-2 bg-[#efefef] px-4 py-1.5 rounded-full">
-          <span className="font-proxima text-[12px] text-foreground">
-            {t("resultsUnknown.getHelp.badge")}
-          </span>
-        </div>
-        <button
-          onClick={onWhatToExpectClick}
-          className="font-proxima text-[12px] text-(--ijl-accent) underline hover:no-underline"
-        >
-          {t("resultsUnknown.getHelp.callLink")}
-        </button>
-      </div>
+      <GetHelpHeader
+        heading={t("resultsUnknown.getHelp.heading")}
+        intro={t("resultsUnknown.getHelp.intro")}
+        badge={t("resultsUnknown.getHelp.badge")}
+        expectTitle={t("resultsUnknown.getHelp.expect.title")}
+        expectItems={[1, 2, 3].map((n) => ({
+          bold: t(`resultsUnknown.getHelp.expect.p${n}.bold`),
+          body: t(`resultsUnknown.getHelp.expect.p${n}.body`),
+        }))}
+      />
 
       {/* Org cards */}
       {orgs === null ? (
@@ -51,75 +40,14 @@ export default function GetHelpTab({
       ) : (
       <div className="space-y-4">
         {orgs.map((org) => (
-          <div
-            key={org.id}
-            className="border border-(--ijl-border) rounded-[10px] bg-white shadow-sm p-6 space-y-3"
-          >
-            <div className="flex items-center gap-2">
-              {org.type === "legal" ? (
-                <Scale className="w-4 h-4 text-(--ijl-muted)" />
-              ) : (
-                <Users className="w-4 h-4 text-(--ijl-muted)" />
-              )}
-              <span className="font-proxima text-[12px] uppercase tracking-wide text-(--ijl-muted) font-semibold">
-                {org.type === "legal"
-                  ? t("resultsUnknown.getHelp.org.legalSupport")
-                  : t("resultsUnknown.getHelp.org.generalSupport")}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-proxima font-bold text-[18px] text-foreground">
-                {org.name}
-              </h3>
-              <p className="font-proxima text-[14px] text-(--ijl-muted)">
-                ({org.abbr})
-              </p>
-            </div>
-            <p className="font-proxima text-base text-foreground">
-              {org.description}
-            </p>
-            <div className="space-y-2">
-              {sanitizeUrl(org.url) && (
-                <div className="flex items-center gap-2">
-                  <ExternalLink className="w-4 h-4 text-(--ijl-muted) shrink-0" />
-                  <a
-                    href={sanitizeUrl(org.url)!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-proxima text-base text-(--ijl-accent) hover:underline"
-                  >
-                    {org.urlDisplay}
-                  </a>
-                </div>
-              )}
-              {org.phone && (
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-(--ijl-muted) shrink-0" />
-                  <a
-                    href={`tel:${org.phone}`}
-                    className="font-proxima text-base text-(--ijl-muted) hover:text-foreground"
-                  >
-                    <bdi dir="ltr">{org.phone.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3")}</bdi>
-                  </a>
-                </div>
-              )}
-              {org.hours && (
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-(--ijl-muted) shrink-0" />
-                  <span className="font-proxima text-base text-(--ijl-muted)">
-                    {org.hours}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+          <OrgCard key={org.id} org={org} />
         ))}
       </div>
       )}
 
       {/* Bottom nav */}
       <div className="pt-2">
-        <Button variant="ghost" onClick={() => onNavigate("if-found")}>
+        <Button variant="ghost" onClick={() => onNavigate("search-online")}>
           <ArrowLeft className="w-4 h-4 rtl:-scale-x-100" />
           {t("resultsUnknown.nav.back")}
         </Button>

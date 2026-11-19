@@ -17,7 +17,7 @@ const buttonVariants = cva(
           "border border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground shadow-sm",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        ghost: "text-(--ijl-light-blue-800) hover:bg-(--ijl-cta-bg)",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -55,4 +55,10 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+// Gold pill CTA (homepage "Get Started", question-page "Continue").
+// Hover/pressed colors are left to the caller so a locked button can skip them.
+const GOLD_PILL_CLASS =
+  "rounded-full bg-(--ijl-light-gold-200) px-10 py-4 font-proxima text-[18px] font-extrabold leading-5.5 tracking-[1.3px] text-(--ijl-light-blue-800) transition-colors";
+const GOLD_PILL_HOVER_CLASS = "hover:bg-(--ijl-gold-hover) active:bg-(--ijl-gold-pressed)";
+
+export { Button, buttonVariants, GOLD_PILL_CLASS, GOLD_PILL_HOVER_CLASS };
