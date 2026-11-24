@@ -26,7 +26,7 @@ export const SelectTrigger = React.forwardRef<
     className={cn(
       "flex h-12 w-full items-center justify-between rounded-[10px] border border-(--ijl-input-border) bg-white px-4 py-3",
       "font-proxima text-[16px] leading-[22.4px] text-foreground",
-      "focus:outline-none focus:ring-2 focus:ring-(--ijl-accent) focus:ring-offset-2 focus:ring-offset-white",
+      "focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ijl-accent) focus-visible:ring-offset-2 focus-visible:ring-offset-white",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}

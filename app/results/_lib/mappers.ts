@@ -1,7 +1,7 @@
 // Map Supabase rows to the view-model types the tabs render.
-import type { FacilityDetails, LocalOrg } from "@/server/types";
+import type { FacilityDetails } from "@/server/types";
 import { primaryFacilityUrl } from "@/lib/utils";
-import type { Facility, Org } from "./types";
+import type { Facility } from "./types";
 
 export function toFacility(f: FacilityDetails): Facility {
   const lines: string[] = [];
@@ -20,21 +20,3 @@ export function toFacility(f: FacilityDetails): Facility {
   };
 }
 
-export function toOrg(o: LocalOrg): Org {
-  const abbr =
-    o.organization
-      .split(/\s+/)
-      .filter((w) => /^[A-Z]/.test(w))
-      .map((w) => w[0])
-      .join("") || o.organization.substring(0, 3).toUpperCase();
-  return {
-    id: o.id,
-    type: o.org_type === "legal" ? "legal" : "general",
-    name: o.organization,
-    abbr,
-    description: o.action_text ?? o.description ?? "",
-    url: o.url ?? undefined,
-    urlDisplay: o.url?.replace(/^https?:\/\//, "").replace(/\/$/, "") ?? undefined,
-    phone: o.phone?.replace(/\D/g, "") || undefined,
-  };
-}

@@ -48,7 +48,7 @@ The Supabase project is on the free tier, which auto-pauses after 7 days of inac
 
 The core feature is a guided multi-step questionnaire. All pages live directly in `app/` (every folder is a URL segment); `app/api/` is the backend half of `app/`. All in-app paths come from `ROUTES` in `lib/routes.ts`; never hardcode them. Old `/detainee/*` URLs and other retired paths are permanently redirected in `next.config.ts`.
 
-1. **Arrest** (`/arrest`, i18n keys `arrest.*`) — Where was the person **arrested**? State (required, via `StateCombobox`) and city (optional, via `CityCombobox`, which queries `/api/places` and resolves to one or more `county_codes`).
+1. **Arrest** (`/arrest`, i18n keys `arrest.*`) — Where was the person **arrested**? State and city, both required. State uses `StateCombobox`; city uses `CityCombobox`, which queries `/api/places` and resolves to one or more `county_codes`. There is no free-text or "not listed" option: a "Don't see the city?" link below the card only tells people to pick the closest city.
 2. **Detention** (`/detention`, i18n keys `detention.*`) — Does the user know where the person is **held**? (yes/no)
    - "No" → `/results` (unknown view)
    - "Yes" → `/facility`
@@ -59,7 +59,11 @@ There is no loading interstitial: `Spinner` (`components/ui/spinner.tsx`) appear
 
 Each step validates its own required fields before proceeding. Steps also guard against direct URL access by redirecting back to earlier steps when prerequisite state is missing.
 
-`/results` is a single page: `app/results/page.tsx` guards the flow (redirecting to the first unanswered step) and renders `KnownResults` or `UnknownResults` (`results/_components/known/`, `.../unknown/`) based on `flow.detention.knowsWhereHeld`. Both views use the shared `ResultsLayout` (back link, title, location badges, intro, tab bar) and keep their own data fetching, tab state and modals; each tab is its own component. `results/_lib/` holds the unknown view's view-model `types.ts` and Supabase→view-model `mappers.ts`. Static legal explainers: `/learn-more/bonds`, `/learn-more/habeas`.
+`/results` is a single page: `app/results/page.tsx` guards the flow (redirecting to the first unanswered step) and renders `KnownResults` or `UnknownResults` (`results/_components/known/`, `.../unknown/`) based on `flow.detention.knowsWhereHeld`. Both views use the shared `ResultsLayout` (back link, title, location badges, intro, tab bar) and keep their own data fetching, tab state and modals; each tab is its own component. Each view has three tabs:
+- Unknown view: **Call Facilities** (facility cards, server order), **Search Online** (ICE Detainee Locator, VINELink, EOIR ACIS), **Get Help** (local orgs). Call Facilities and Search Online each end with a "Found the person? Select the facility name" link to `/facility`.
+- Known view: **Contact the Person**, **Get Help** (local orgs), **Legal Options** (field office, district court).
+
+Both Get Help tabs share `GetHelpHeader` (`results/_components/`) and `components/OrgCard.tsx`. Tabs are client-side only; switching tabs doesn't call the API. `results/_lib/` holds the unknown view's view-model `types.ts` and Supabase→view-model `mappers.ts`. Static legal explainers: `/learn-more/bonds`, `/learn-more/habeas`.
 
 ### State Management (`lib/flow/`)
 
@@ -110,16 +114,18 @@ i18n is implemented, not just a UI stub:
 - Design tokens defined as CSS custom properties in `app/globals.css`:
   - `--ijl-navy`, `--ijl-title`, `--ijl-accent` (`#5A5A8A`), `--ijl-muted`, `--ijl-border`, `--ijl-cta-bg`
   - `--font-proxima` (Proxima Nova loaded via `@font-face` from `/public/fonts/`)
-- **Fonts**: Oswald (via `next/font/google`) and Proxima Nova (local woff2 files)
+- **Fonts**: Oswald (via `next/font/google`) and Proxima Nova (local woff2 files: Regular, Semibold, Bold). The `@font-face` weights in `globals.css` match the files: 400 = Regular, 500–600 = Semibold (there's no Medium file, so `font-medium` also renders Semibold), 700–900 = Bold. `<body>` uses `antialiased` so text renders at the same weight as the Figma prototype.
 - Use the `.oswald` CSS class to apply Oswald font (not Tailwind utility)
 - The app is fixed to light mode — no dark mode support
 
 ### UI Components
 
-- `components/ui/select.tsx` — Radix UI `@radix-ui/react-select` wrapper (used for the facility dropdown); `components/ui/select-scroll-fix.tsx` undoes Radix's body scroll lock
-- `components/ui/state-combobox.tsx`, `components/ui/city-combobox.tsx` — hand-rolled accessible comboboxes (not Radix) with keyboard nav, used on the arrest page (state + city) and the facility page (state). State options come from `lib/constants/usStates.json`.
-- `components/ui/button.tsx`, `components/ui/spinner.tsx` — shared button and in-flight loading indicator
-- `components/layout/` — `Header`, `Footer`, `LanguageToggle`, `BackButton`, and `Container` (centered `max-w-[1200px]` wrapper)
+- `components/ui/select.tsx` — Radix UI `@radix-ui/react-select` wrapper, used only by `LanguageToggle`; `components/ui/select-scroll-fix.tsx` undoes Radix's body scroll lock
+- `components/ui/search-combobox.tsx` — hand-rolled accessible type-to-filter combobox (not Radix) with keyboard nav; used for the facility field and wrapped by `state-combobox.tsx` (options from `lib/constants/usStates.json`). Also exports `FIELD_INPUT_CLASS`, the shared text-field style. `components/ui/city-combobox.tsx` is the same pattern but fetches from `/api/places` as you type. Comboboxes take an `id` so the field's visible `<label htmlFor>` names them.
+- `components/ui/button.tsx` — shared `Button` plus `GOLD_PILL_CLASS`/`GOLD_PILL_HOVER_CLASS` (the gold pill CTA used by "Get Started" and "Continue"); `components/ui/spinner.tsx` — in-flight loading indicator
+- `components/layout/QuestionLayout.tsx` — shared frame for `/arrest`, `/detention`, `/facility`: back link, icon + heading, centered 600px card, Continue button. Also exports `QuestionField` (label + input), `QuestionError`, and `QuestionHelp` (the "Don't see the …?" link that reveals a help panel)
+- `components/layout/` — `Header`, `Footer`, `LanguageToggle`, `BackButton`, and `Container` (the 832px content column; header, back bar and homepage hero all use it so the logo, back link and hero text line up)
+- `components/OrgCard.tsx` — org card for both results views' Get Help tabs
 - `components/Modal.tsx` — the shared modal dialog used by both results pages
 - Convention: a component used by one page lives in that page's `_components/` folder (non-component helpers in `_lib/`); promote it to `components/` once a second page needs it
 - `lib/utils.ts` — `cn()` helper using `clsx` + `tailwind-merge`, plus `sanitizeUrl()` used before rendering user-facing external links on the results pages

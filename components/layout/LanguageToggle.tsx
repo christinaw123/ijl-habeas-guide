@@ -38,7 +38,7 @@ export default function LanguageToggle() {
         className={cn(
           "h-auto w-auto gap-2.75 rounded-full border-0 py-1.5 ps-2 pe-4 hover:bg-(--ijl-cta-bg)",
           "text-[14px] leading-5.5 text-(--ijl-light-blue-800)",
-          "focus:ring-offset-0 data-[state=open]:bg-(--ijl-cta-bg)",
+          "focus-visible:ring-offset-0 data-[state=open]:bg-(--ijl-cta-bg)",
           loading && "animate-pulse",
         )}
       >

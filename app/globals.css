@@ -11,7 +11,8 @@
 @font-face {
   font-family: "Proxima Nova";
   src: url("/fonts/Proxima-Nova-Semibold.woff2") format("woff2");
-  font-weight: 500;
+  /* No Medium file, so 500 (font-medium) uses Semibold too */
+  font-weight: 500 600;
   font-style: normal;
   font-display: swap;
 }
@@ -19,7 +20,7 @@
 @font-face {
   font-family: "Proxima Nova";
   src: url("/fonts/Proxima-Nova-Bold.woff2") format("woff2");
-  font-weight: 600;
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
@@ -68,11 +69,19 @@
   --ijl-light-gold-200: #F4BF57; /* footer link, primary gold button, form page icons */
   --ijl-gold-hover: #EBB854; /* primary gold button, hovered */
   --ijl-gold-pressed: #E6B452; /* primary gold button, pressed */
-  --ijl-disabled-bg: #DFDFDF; /* primary gold button, locked */
-  --ijl-disabled-text: #8E8E8E; /* primary gold button, locked */
   --ijl-light-blue-800: #1A2E5A; /* titles, nav text, footer background */
-  --ijl-callout-bg: #E8E7F5; /* landing page privacy note */
+  --ijl-callout-bg: #E8E7F5; /* landing page privacy note, accordions, next-step boxes */
   --ijl-swirl: #626193; /* landing hero decorative swirl */
+  --ijl-purple: #5B5A8B; /* org card name, contact links and icons */
+  --ijl-contact-bg: #F2F2FA; /* org card contact info box */
+  --ijl-callout-title: #444271; /* titles inside lavender callouts (accordion, next-step boxes) */
+  --ijl-card-gray: #F2F2F2; /* facility cards */
+  --ijl-text-secondary: #444444; /* facility card address and icons */
+  --ijl-alert-bg: #FFF1D4; /* yellow timing badge */
+  --ijl-alert-text: #654200; /* yellow timing badge text and icon */
+  --ijl-callout-text: #2F2C59; /* body text inside lavender callouts ("What you need to search") */
+  --ijl-tips-icon: #455D8D; /* "Important search tips" icon */
+  --ijl-tab-border: #C5C5C5; /* line under the results tab bar */
   --ijl-hero-gradient: linear-gradient(148.89deg, #5B5A8B 7.95%, #444271 41.58%, #1A2E5A 92.03%);
 
   --font-proxima: "Proxima Nova", ui-sans-serif, system-ui, -apple-system,

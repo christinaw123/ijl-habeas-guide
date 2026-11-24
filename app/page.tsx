@@ -5,6 +5,9 @@ import { useEffect } from "react";
 import { useFlowState } from "@/lib/flow/useFlowState";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { ROUTES } from "@/lib/routes";
+import { cn } from "@/lib/utils";
+import Container from "@/components/layout/Container";
+import { GOLD_PILL_CLASS, GOLD_PILL_HOVER_CLASS } from "@/components/ui/button";
 
 export default function HomePage() {
   const { reset } = useFlowState();
@@ -17,15 +20,15 @@ export default function HomePage() {
   return (
     <div className="bg-white">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-(image:--ijl-hero-gradient) px-8 pt-8 pb-16 md:pt-16 md:pb-28">
+      <section className="relative overflow-hidden bg-(image:--ijl-hero-gradient) pt-8 pb-16 md:pt-16 md:pb-10">
         {/* Decorative swirl, positioned from the page center so it stays put relative to the content on wide screens.
             Figma: 34% group opacity × 75% path opacity. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute opacity-[0.255] bg-(--ijl-swirl) mask-[url(/thread-swirl.svg)] mask-no-repeat mask-size-[100%_100%] start-[calc(50%-344.5px)] rtl:-scale-x-100 top-44.75 w-139 h-83.75 md:start-[calc(50%-766px)] md:top-20.75 md:w-326 md:h-196.75"
+          className="pointer-events-none absolute opacity-[0.255] bg-(--ijl-swirl) mask-[url(/thread-swirl.svg)] mask-no-repeat mask-size-[100%_100%] start-[calc(50%-344.5px)] rtl:-scale-x-100 top-44.75 w-139 h-83.75 md:start-[calc(50%-679px)] md:top-20.75 md:w-326 md:h-196.75"
         />
 
-        <div className="relative mx-auto max-w-224">
+        <Container className="relative">
           <p className="mb-6 md:mb-10 inline-block rounded-full border border-(--ijl-input-border) px-5 py-2 oswald font-medium text-[12px] leading-3.75 tracking-[2.5px] uppercase text-(--ijl-light-gold-200)">
             {t("home.badge")}
           </p>
@@ -41,12 +44,12 @@ export default function HomePage() {
 
             <Link
               href={ROUTES.arrest}
-              className="shrink-0 rounded-full bg-(--ijl-light-gold-200) hover:bg-(--ijl-gold-hover) active:bg-(--ijl-gold-pressed) transition-colors px-8 py-4 font-proxima font-bold text-[18px] leading-5.5 tracking-[1.3px] text-(--ijl-light-blue-800)"
+              className={cn("shrink-0", GOLD_PILL_CLASS, GOLD_PILL_HOVER_CLASS)}
             >
               {t("home.cta")}
             </Link>
           </div>
-        </div>
+        </Container>
       </section>
 
       {/* About this site */}

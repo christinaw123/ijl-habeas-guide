@@ -9,7 +9,7 @@ export default function GetHelpNotFoundTab() {
     "inline-flex items-center gap-2 h-9 px-3 text-[14px] font-proxima font-medium rounded-md border border-(--ijl-border) text-foreground bg-white hover:bg-(--ijl-cta-bg) transition-colors";
   return (
     <div className="space-y-6">
-      <h2 className="oswald text-[24px] font-medium text-(--ijl-title)">
+      <h2 className="oswald text-[24px] font-medium leading-[31px] text-(--ijl-title)">
         {t("resultsKnown.help.heading")}
       </h2>
 
