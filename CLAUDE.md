@@ -33,6 +33,13 @@ npm test            # Run Vitest scenario tests (tests/**/*.test.ts)
 
 Tests are Vitest scenario tests in `tests/scenarios/`: each one plays a known user route by calling the real API route handlers in-process (no dev server) against the live Supabase data, so they need `.env`. The expected answers come from the Deportation Data Project backtest data (documented in each test file) and should be re-checked whenever the call order is retrained.
 
+Tests are run by hand (no CI or git hook yet). Run `npm test`:
+- after changing `server/queries.ts`, `server/callOrder.ts`, or the `app/api/results/` routes
+- after pushing a retrained call order to Supabase
+- before merging a branch into `main`
+
+A failure can mean the code broke or the live data changed (retrain, Sheet reload, renamed facility code); check which before changing either.
+
 ### Environment
 
 Requires a `.env` with:
