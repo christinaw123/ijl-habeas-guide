@@ -28,9 +28,10 @@ npm run build       # Build for production
 npm run start       # Serve the production build
 npm run lint        # Run ESLint
 npm run translate   # Regenerate public/locales/*.json via MyMemory translation API
+npm test            # Run Vitest scenario tests (tests/**/*.test.ts)
 ```
 
-No test suite is configured yet.
+Tests are Vitest scenario tests in `tests/scenarios/`: each one plays a known user route by calling the real API route handlers in-process (no dev server) against the live Supabase data, so they need `.env`. The expected answers come from the Deportation Data Project backtest data (documented in each test file) and should be re-checked whenever the call order is retrained.
 
 ### Environment
 
