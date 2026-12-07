@@ -13,6 +13,10 @@ export async function GET(request: Request) {
     .from("place_county")
     .select("place_display, county_code")
     .eq("state", state)
+    // County rows (row_source "county-fallback" in the Sheet) are for mapping only, not for
+    // the city dropdown. A NULL row_source (not loaded yet) still shows, so a load that
+    // misses the column can't empty the dropdown.
+    .or("row_source.is.null,row_source.neq.county-fallback")
     .ilike("place_display", `${q}%`)
     .order("place_display")
     .limit(50);
