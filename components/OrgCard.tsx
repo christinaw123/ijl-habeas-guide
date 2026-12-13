@@ -161,7 +161,7 @@ export default function OrgCard({ org }: { org: LocalOrg }) {
                 </ContactRow>
               )}
               {languages && (
-                <ContactRow icon={<Languages className={iconClass} aria-hidden />}>
+                <ContactRow icon={<Languages className="h-4 w-4 text-foreground" aria-hidden />}>
                   {languages}
                 </ContactRow>
               )}

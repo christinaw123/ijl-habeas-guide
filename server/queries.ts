@@ -157,7 +157,7 @@ export async function getUnknownResultsData(
     ...(stateWideCode ? [stateWideCode] : []),
   ];
 
-  const [cfoResult, arrestCoordsResult, orgResult] = await Promise.all([
+  const [cfoResult, arrestCoordsResult, orgResult, holdRoomResult] = await Promise.all([
     countyCodes?.length
       ? supabase
           .from("county_field_office")
@@ -182,6 +182,20 @@ export async function getUnknownResultsData(
           .from("org_county_coverage")
           .select("local_orgs(id, organization, org_type, email, phone, url, description, action_text, form_url, response_time, languages, address)")
           .in("county_code", orgCodes)
+      : Promise.resolve({ data: [], error: null }),
+
+    // Hold rooms in the arrest county itself, named in the "Right after arrest" section.
+    // Same both-fields test as the call-list filter below.
+    countyCodes?.length
+      ? supabase
+          .from("facilities_live")
+          .select(FACILITY_COLUMNS)
+          .in("county_code", countyCodes)
+          .eq("type_grouped", "Hold/Staging")
+          .eq("facility_kind", "field-office hold room")
+          .not("facility_display", "is", null)
+          .neq("facility_display", "")
+          .order("facility_display")
       : Promise.resolve({ data: [], error: null }),
   ]);
 
@@ -234,7 +248,12 @@ export async function getUnknownResultsData(
           .not("facility_display", "is", null)
           .neq("facility_display", "");
 
-  const facResult = await facQuery;
+  // Hold rooms are left out of the call list (the "Right after arrest" section names
+  // the ones in the arrest county). Only rows where both type fields say "hold room" are dropped:
+  // each field alone also tags real detention centers (e.g. Krome is "Hold/Staging").
+  const facResult = await facQuery.or(
+    'type_grouped.is.null,facility_kind.is.null,type_grouped.neq."Hold/Staging",facility_kind.neq."field-office hold room"'
+  );
   if (facResult.error) console.error("getUnknownResultsData facilities error:", facResult.error);
 
   const orgs: LocalOrg[] = [];
@@ -263,5 +282,9 @@ export async function getUnknownResultsData(
       })
     : [...rawFacilities].sort((a, b) => a.facility_display.localeCompare(b.facility_display));
 
-  return { facilities, fieldOffice, orgs };
+  const holdRooms = ((holdRoomResult as { data: FacilityDetails[] | null }).data ?? []);
+
+  // noLocalArrests needs county-level ICE arrest counts that aren't in Supabase yet;
+  // until they are, the "no local arrest records" box never shows.
+  return { facilities, fieldOffice, orgs, holdRooms, noLocalArrests: false };
 }

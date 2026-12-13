@@ -48,7 +48,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 MYMEMORY_EMAIL=          # optional; raises the npm run translate daily limit from ~1,000 to ~10,000 words
 ```
-The Supabase project is on the free tier, which auto-pauses after 7 days of inactivity. `.github/workflows/supabase-keep-alive.yml` pings it every 6 days to prevent that.
+The Supabase project is on the Pro plan (upgraded December 2026), so it doesn't auto-pause and has daily backups. There is no keep-alive job.
 
 ## Architecture
 
