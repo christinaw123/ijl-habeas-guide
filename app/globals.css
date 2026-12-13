@@ -76,9 +76,12 @@
   --ijl-contact-bg: #F2F2FA; /* org card contact info box */
   --ijl-callout-title: #444271; /* titles inside lavender callouts (accordion, next-step boxes) */
   --ijl-card-gray: #F2F2F2; /* facility cards */
+  --ijl-rank-bg: #8E8E8E; /* numbered circle on facility cards */
   --ijl-text-secondary: #444444; /* facility card address and icons */
   --ijl-alert-bg: #FFF1D4; /* yellow timing badge */
   --ijl-alert-text: #654200; /* yellow timing badge text and icon */
+  --ijl-info-bg: #E6F0FB; /* blue "no local arrest records" box (placeholder; confirm with design) */
+  --ijl-info-text: #1A2E5A; /* text and icon in the blue info box */
   --ijl-callout-text: #2F2C59; /* body text inside lavender callouts ("What you need to search") */
   --ijl-tips-icon: #455D8D; /* "Important search tips" icon */
   --ijl-tab-border: #C5C5C5; /* line under the results tab bar */

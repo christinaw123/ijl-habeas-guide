@@ -67,6 +67,10 @@ export type UnknownResultsData = {
   facilities: FacilityDetails[];
   fieldOffice: FieldOffice | null;
   orgs: LocalOrg[];
+  // Hold rooms located in the arrest county (empty when there are none).
+  holdRooms: FacilityDetails[];
+  // True when ICE records show no arrests in this county in the past year.
+  noLocalArrests: boolean;
 };
 
 export type PlaceResult = {

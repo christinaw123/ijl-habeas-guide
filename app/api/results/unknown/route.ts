@@ -5,7 +5,13 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const state = searchParams.get("state");
   if (!state || state.length > 200) {
-    return NextResponse.json({ facilities: [], fieldOffice: null, orgs: [] });
+    return NextResponse.json({
+      facilities: [],
+      fieldOffice: null,
+      orgs: [],
+      holdRooms: [],
+      noLocalArrests: false,
+    });
   }
   const codesParam = searchParams.get("countyCodes");
   const countyCodes = codesParam

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType, ReactNode } from "react";
+import { useLayoutEffect, type ComponentType, type ReactNode } from "react";
 import BackButton from "@/components/layout/BackButton";
 import { GOLD_PILL_CLASS, GOLD_PILL_HOVER_CLASS } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,13 @@ export default function QuestionLayout({
   children: ReactNode;
   belowCard?: ReactNode;
 }) {
+  // Pages render nothing until the saved flow is read, so Next's scroll-to-top on
+  // navigation finds no content and keeps the old scroll position (e.g. arriving
+  // from the bottom of /results). Start every question at the top.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className="bg-white">
       <BackButton href={backHref} label={backLabel} />
