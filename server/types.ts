@@ -50,7 +50,11 @@ export type LocalOrg = {
   url: string | null;
   description: string | null;
   action_text: string | null;
+  special_instructions: string | null;
   form_url: string | null;
+  /** Per-language intake-form links (site language code -> URL), parsed by
+   *  server/orgForms.ts from a `form` cell that lists several; null otherwise. */
+  form_urls?: Record<string, string> | null;
   response_time: string | null;
   languages: string | null;
   address: string | null;

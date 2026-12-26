@@ -2,6 +2,7 @@ import "server-only";
 import { supabase } from "./supabase";
 import { STATE_ABBREVIATIONS } from "@/lib/constants/stateAbbreviations";
 import { haversineDistanceMiles } from "./geo";
+import { withFormLinks } from "./orgForms";
 import type {
   Facility,
   FacilityDetails,
@@ -75,7 +76,7 @@ async function lookupByCountyCode(countyCode: string) {
       supabase
         .from("org_county_coverage")
         .select(
-          "local_orgs(id, organization, org_type, email, phone, url, description, action_text, form_url, response_time, languages, address)"
+          "local_orgs(id, organization, org_type, email, phone, url, description, action_text, special_instructions, form_url, response_time, languages, address)"
         )
         .in("county_code", [countyCode, stateWideCoverageCode]),
     ]);
@@ -110,7 +111,7 @@ async function lookupByCountyCode(countyCode: string) {
     const org = row.local_orgs as unknown as LocalOrg;
     if (!seenOrgIds.has(org.id)) {
       seenOrgIds.add(org.id);
-      orgs.push(org);
+      orgs.push(withFormLinks(org));
     }
   }
 
@@ -180,7 +181,7 @@ export async function getUnknownResultsData(
     orgCodes.length > 0
       ? supabase
           .from("org_county_coverage")
-          .select("local_orgs(id, organization, org_type, email, phone, url, description, action_text, form_url, response_time, languages, address)")
+          .select("local_orgs(id, organization, org_type, email, phone, url, description, action_text, special_instructions, form_url, response_time, languages, address)")
           .in("county_code", orgCodes)
       : Promise.resolve({ data: [], error: null }),
 
@@ -261,7 +262,7 @@ export async function getUnknownResultsData(
   for (const row of (orgResult as { data: Array<{ local_orgs: unknown }> | null }).data ?? []) {
     if (!row.local_orgs) continue;
     const org = row.local_orgs as LocalOrg;
-    if (!seenIds.has(org.id)) { seenIds.add(org.id); orgs.push(org); }
+    if (!seenIds.has(org.id)) { seenIds.add(org.id); orgs.push(withFormLinks(org)); }
   }
 
   const rawFacilities = (facResult.data ?? []) as FacilityDetails[];

@@ -46,18 +46,26 @@ const linkClass =
   "font-semibold text-(--ijl-purple) hover:underline break-words";
 
 export default function OrgCard({ org }: { org: LocalOrg }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   // Exact match on purpose: combined sheet types ("legal, social") render as general
   // until the badge design for them is decided (see CLAUDE.md).
   const isLegal = org.org_type === "legal";
 
-  const formUrl = sanitizeUrl(org.form_url ?? undefined);
+  // A form listed per language (see server/orgForms.ts) follows the site language;
+  // other languages get the English link in form_url.
+  const formUrl = sanitizeUrl(org.form_urls?.[lang] ?? org.form_url ?? undefined);
   const siteUrl = sanitizeUrl(org.url ?? undefined);
   const phone = present(org.phone) ? org.phone : null;
   const email = present(org.email) ? org.email : null;
   const languages = present(org.languages) ? org.languages : null;
   const responseTime = present(org.response_time) ? org.response_time : null;
-  const details = present(org.action_text) ? org.action_text : null;
+  // The sheet keeps special instructions in their own column so that block can be
+  // changed or dropped on its own; the card shows them after the main instructions.
+  const details =
+    [org.action_text, org.special_instructions]
+      .filter(present)
+      .map((s) => s.trim())
+      .join(" ") || null;
   const isWhatsApp = !!phone && /whatsapp/i.test(phone);
 
   // Primary contact: the intake form if there is one, otherwise the phone number.
