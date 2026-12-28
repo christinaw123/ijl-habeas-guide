@@ -136,6 +136,7 @@ export default function FacilityPage() {
       <QuestionField label={t("facility.state.label")} htmlFor="facility-state">
         <StateCombobox
           id="facility-state"
+          includeTerritories
           value={flow.detention.detainedState ?? null}
           placeholder={t("facility.state.placeholder")}
           onValueChange={(value) => {
