@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 import { STATE_ABBREVIATIONS } from "@/lib/constants/stateAbbreviations";
 import { haversineDistanceMiles } from "./geo";
 import { withFormLinks } from "./orgForms";
-import { matchRank, nameKeys, queryForms, type NameKey } from "./placeMatch";
+import { matchRank, nameIndex, parseQuery, type NameIndex } from "./placeMatch";
 import type {
   Facility,
   FacilityDetails,
@@ -302,7 +302,7 @@ const PLACE_CACHE_MS = 10 * 60 * 1000;
 const PLACE_PAGE = 1000;
 const PLACE_RESULT_LIMIT = 50;
 
-type StatePlace = { place_display: string; county_codes: string[]; keys: NameKey[] };
+type StatePlace = { place_display: string; county_codes: string[]; index: NameIndex };
 const placeCache = new Map<string, { at: number; places: Promise<StatePlace[]> }>();
 
 async function loadStatePlaces(state: string): Promise<StatePlace[]> {
@@ -335,7 +335,7 @@ async function loadStatePlaces(state: string): Promise<StatePlace[]> {
   return Array.from(grouped, ([place_display, county_codes]) => ({
     place_display,
     county_codes,
-    keys: nameKeys(place_display),
+    index: nameIndex(place_display),
   })).sort((a, b) => a.place_display.localeCompare(b.place_display));
 }
 
@@ -352,14 +352,15 @@ function getStatePlaces(state: string): Promise<StatePlace[]> {
 /**
  * Cities in a state matching what the user typed: names starting with it
  * first, then names with a later word starting with it, then names matching
- * only inside a "(County)" label. Alphabetical within each group.
+ * only inside a "(County)" label, then names whose words all appear in a
+ * longer query. Alphabetical within each group.
  */
 export async function searchPlaces(state: string, query: string): Promise<PlaceResult[]> {
   const places = await getStatePlaces(state);
-  const forms = queryForms(query);
-  const byRank: PlaceResult[][] = [[], [], []];
+  const parsed = parseQuery(query);
+  const byRank: PlaceResult[][] = [[], [], [], []];
   for (const p of places) {
-    const rank = matchRank(p.keys, forms);
+    const rank = matchRank(p.index, parsed);
     if (rank === null) continue;
     byRank[rank].push({ place_display: p.place_display, county_codes: p.county_codes });
     if (byRank[0].length >= PLACE_RESULT_LIMIT) break;
