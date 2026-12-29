@@ -3,12 +3,14 @@ import { supabase } from "./supabase";
 import { STATE_ABBREVIATIONS } from "@/lib/constants/stateAbbreviations";
 import { haversineDistanceMiles } from "./geo";
 import { withFormLinks } from "./orgForms";
+import { matchRank, nameKeys, queryForms, type NameKey } from "./placeMatch";
 import type {
   Facility,
   FacilityDetails,
   FieldOffice,
   DistrictCourt,
   LocalOrg,
+  PlaceResult,
   ResultsData,
   UnknownResultsData,
 } from "./types";
@@ -288,4 +290,70 @@ export async function getUnknownResultsData(
   // noLocalArrests needs county-level ICE arrest counts that aren't in Supabase yet;
   // until they are, the "no local arrest records" box never shows.
   return { facilities, fieldOffice, orgs, holdRooms, noLocalArrests: false };
+}
+
+// ── City search (/api/places) ────────────────────────────────────────────────
+// Each state's place names are read once and kept in memory for a few minutes,
+// so the search can match names after normalising them (server/placeMatch.ts),
+// which a database LIKE can't do. A place_county load shows up within
+// PLACE_CACHE_MS.
+
+const PLACE_CACHE_MS = 10 * 60 * 1000;
+const PLACE_PAGE = 1000;
+const PLACE_RESULT_LIMIT = 50;
+
+type StatePlace = { place_display: string; county_codes: string[]; keys: NameKey[] };
+const placeCache = new Map<string, { at: number; places: Promise<StatePlace[]> }>();
+
+async function loadStatePlaces(state: string): Promise<StatePlace[]> {
+  const grouped = new Map<string, string[]>();
+  for (let from = 0; ; from += PLACE_PAGE) {
+    const { data, error } = await supabase
+      .from("place_county")
+      .select("place_display, county_code")
+      .eq("state", state)
+      .order("id")
+      .range(from, from + PLACE_PAGE - 1);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      // Group by place_display so a name in several counties is one entry.
+      const codes = grouped.get(row.place_display) ?? [];
+      if (!codes.includes(row.county_code)) codes.push(row.county_code);
+      grouped.set(row.place_display, codes);
+    }
+    if (!data || data.length < PLACE_PAGE) break;
+  }
+  return Array.from(grouped, ([place_display, county_codes]) => ({
+    place_display,
+    county_codes,
+    keys: nameKeys(place_display),
+  })).sort((a, b) => a.place_display.localeCompare(b.place_display));
+}
+
+function getStatePlaces(state: string): Promise<StatePlace[]> {
+  const hit = placeCache.get(state);
+  if (hit && Date.now() - hit.at < PLACE_CACHE_MS) return hit.places;
+  const places = loadStatePlaces(state);
+  placeCache.set(state, { at: Date.now(), places });
+  // Don't keep a failed read: the next search tries again.
+  places.catch(() => placeCache.delete(state));
+  return places;
+}
+
+/**
+ * Cities in a state matching what the user typed: names starting with it
+ * first, then names with a later word starting with it, then names matching
+ * only inside a "(County)" label. Alphabetical within each group.
+ */
+export async function searchPlaces(state: string, query: string): Promise<PlaceResult[]> {
+  const places = await getStatePlaces(state);
+  const forms = queryForms(query);
+  const byRank: PlaceResult[][] = [[], [], []];
+  for (const p of places) {
+    const rank = matchRank(p.keys, forms);
+    if (rank === null) continue;
+    byRank[rank].push({ place_display: p.place_display, county_codes: p.county_codes });
+    if (byRank[0].length >= PLACE_RESULT_LIMIT) break;
+  }
+  return byRank.flat().slice(0, PLACE_RESULT_LIMIT);
 }
