@@ -50,8 +50,7 @@ export const STATE_ABBREVIATIONS: Record<string, string> = {
   "West Virginia": "WV",
   "Wisconsin": "WI",
   "Wyoming": "WY",
-  // Territories: only the facility dropdown lists them (usTerritories.json) until
-  // place_county has their places.
+  // Territories (usTerritories.json), listed in both state dropdowns.
   "Guam": "GU",
   "Northern Mariana Islands": "MP",
   "Puerto Rico": "PR",
