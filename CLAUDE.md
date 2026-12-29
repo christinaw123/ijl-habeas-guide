@@ -96,7 +96,7 @@ All geographic/facility/organization data comes from Supabase, accessed only thr
 - `GET /api/results/known?facilityCode=` — full results bundle for a known facility (facility details, field office, district court, local orgs) via `getResultsData`
 - `GET /api/results/unknown?state=&countyCodes=` — results bundle when the facility is unknown, scoped by county codes or falling back to state-wide
 
-Query logic lives in `server/queries.ts`, which reads from Supabase tables including `facilities_live`, `place_county`, `county_field_office`, `field_offices`, `county_district`, `us_districts_addresses`, `org_county_coverage`, and `local_orgs`. `STATE_ABBREVIATIONS` (`lib/constants/stateAbbreviations.ts`) bridges full state names to the abbreviation-prefixed county codes (e.g. `NE_Lincoln`) used throughout.
+Query logic lives in `server/queries.ts`, which reads from Supabase tables including `facilities_live`, `place_county`, `county_field_office`, `field_offices`, `county_district`, `us_districts_addresses`, `org_county_coverage`, `local_orgs`, and `county_hold_rooms` (the "Right after arrest" hold rooms per arrest county, loaded from the Sheet's `locate_county` tab under a clearer name). `STATE_ABBREVIATIONS` (`lib/constants/stateAbbreviations.ts`) bridges full state names to the abbreviation-prefixed county codes (e.g. `NE_Lincoln`) used throughout.
 
 ### Internationalization (`lib/i18n/`)
 

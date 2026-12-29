@@ -145,6 +145,36 @@ export async function getResultsData(
   return { facility, fieldOffice, districtCourt, orgs };
 }
 
+/** Hold rooms for the arrest county codes, in the Sheet's order (hold room 1 first). */
+async function getHoldRooms(countyCodes: string[]): Promise<{ data: FacilityDetails[] }> {
+  const { data: picks, error } = await supabase
+    .from("county_hold_rooms")
+    .select("hold_room_1_code, hold_room_2_code")
+    .in("county_code", countyCodes);
+  if (error) {
+    console.error("[county_hold_rooms]", error);
+    return { data: [] };
+  }
+  const codes = [
+    ...new Set(
+      (picks ?? []).flatMap((p) => [p.hold_room_1_code, p.hold_room_2_code]).filter((c): c is string => !!c)
+    ),
+  ];
+  if (!codes.length) return { data: [] };
+  const { data: rooms, error: roomError } = await supabase
+    .from("facilities_live")
+    .select(FACILITY_COLUMNS)
+    .in("facility_code", codes)
+    .not("facility_display", "is", null)
+    .neq("facility_display", "");
+  if (roomError) {
+    console.error("[county_hold_rooms facilities]", roomError);
+    return { data: [] };
+  }
+  const byCode = new Map((rooms as FacilityDetails[]).map((r) => [r.facility_code, r]));
+  return { data: codes.map((c) => byCode.get(c)).filter((r): r is FacilityDetails => !!r) };
+}
+
 export async function getUnknownResultsData(
   state: string,
   countyCodes: string[] | null,
@@ -187,19 +217,10 @@ export async function getUnknownResultsData(
           .in("county_code", orgCodes)
       : Promise.resolve({ data: [], error: null }),
 
-    // Hold rooms in the arrest county itself, named in the "Right after arrest" section.
-    // Same both-fields test as the call-list filter below.
-    countyCodes?.length
-      ? supabase
-          .from("facilities_live")
-          .select(FACILITY_COLUMNS)
-          .in("county_code", countyCodes)
-          .eq("type_grouped", "Hold/Staging")
-          .eq("facility_kind", "field-office hold room")
-          .not("facility_display", "is", null)
-          .neq("facility_display", "")
-          .order("facility_display")
-      : Promise.resolve({ data: [], error: null }),
+    // The hold rooms most people arrested in this county go to first, named in the
+    // "Right after arrest" section. Picked per county in the Sheet (locate_county tab,
+    // loaded as county_hold_rooms); they can be outside the county.
+    countyCodes?.length ? getHoldRooms(countyCodes) : Promise.resolve({ data: [], error: null }),
   ]);
 
   const cfoRow = (
@@ -252,7 +273,7 @@ export async function getUnknownResultsData(
           .neq("facility_display", "");
 
   // Hold rooms are left out of the call list (the "Right after arrest" section names
-  // the ones in the arrest county). Only rows where both type fields say "hold room" are dropped:
+  // the county's picks from county_hold_rooms). Only rows where both type fields say "hold room" are dropped:
   // each field alone also tags real detention centers (e.g. Krome is "Hold/Staging").
   const facResult = await facQuery.or(
     'type_grouped.is.null,facility_kind.is.null,type_grouped.neq."Hold/Staging",facility_kind.neq."field-office hold room"'
