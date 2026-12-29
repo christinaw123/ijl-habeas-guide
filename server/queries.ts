@@ -306,22 +306,31 @@ type StatePlace = { place_display: string; county_codes: string[]; keys: NameKey
 const placeCache = new Map<string, { at: number; places: Promise<StatePlace[]> }>();
 
 async function loadStatePlaces(state: string): Promise<StatePlace[]> {
-  const grouped = new Map<string, string[]>();
+  const rows: { place_display: string; county_code: string; row_source: string | null }[] = [];
   for (let from = 0; ; from += PLACE_PAGE) {
     const { data, error } = await supabase
       .from("place_county")
-      .select("place_display, county_code")
+      .select("place_display, county_code, row_source")
       .eq("state", state)
       .order("id")
       .range(from, from + PLACE_PAGE - 1);
     if (error) throw error;
-    for (const row of data ?? []) {
-      // Group by place_display so a name in several counties is one entry.
-      const codes = grouped.get(row.place_display) ?? [];
-      if (!codes.includes(row.county_code)) codes.push(row.county_code);
-      grouped.set(row.place_display, codes);
-    }
+    rows.push(...(data ?? []));
     if (!data || data.length < PLACE_PAGE) break;
+  }
+
+  // County rows ("Jackson County") exist for mapping, not as cities. Hide them
+  // unless the county has no city of its own, so every county stays pickable.
+  const countiesWithCities = new Set(
+    rows.filter((r) => r.row_source !== "county-fallback").map((r) => r.county_code)
+  );
+  const grouped = new Map<string, string[]>();
+  for (const row of rows) {
+    if (row.row_source === "county-fallback" && countiesWithCities.has(row.county_code)) continue;
+    // Group by place_display so a name in several counties is one entry.
+    const codes = grouped.get(row.place_display) ?? [];
+    if (!codes.includes(row.county_code)) codes.push(row.county_code);
+    grouped.set(row.place_display, codes);
   }
   return Array.from(grouped, ([place_display, county_codes]) => ({
     place_display,
