@@ -53,7 +53,7 @@ export default function CallFacilitiesTab({
       {/* Wait for the data: whether there's a hold room changes both sections */}
       {holdRooms !== null && (
         <>
-          {/* Right after arrest: hold rooms in the arrest county */}
+          {/* Right after arrest: the hold rooms most people arrested here go to first */}
           {hasHoldRooms && (
             <>
               <div className="py-4">

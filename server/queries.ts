@@ -3,12 +3,14 @@ import { supabase } from "./supabase";
 import { STATE_ABBREVIATIONS } from "@/lib/constants/stateAbbreviations";
 import { haversineDistanceMiles } from "./geo";
 import { withFormLinks } from "./orgForms";
+import { matchRank, nameIndex, parseQuery, type NameIndex } from "./placeMatch";
 import type {
   Facility,
   FacilityDetails,
   FieldOffice,
   DistrictCourt,
   LocalOrg,
+  PlaceResult,
   ResultsData,
   UnknownResultsData,
 } from "./types";
@@ -143,6 +145,36 @@ export async function getResultsData(
   return { facility, fieldOffice, districtCourt, orgs };
 }
 
+/** Hold rooms for the arrest county codes, in the Sheet's order (hold room 1 first). */
+async function getHoldRooms(countyCodes: string[]): Promise<{ data: FacilityDetails[] }> {
+  const { data: picks, error } = await supabase
+    .from("county_hold_rooms")
+    .select("hold_room_1_code, hold_room_2_code")
+    .in("county_code", countyCodes);
+  if (error) {
+    console.error("[county_hold_rooms]", error);
+    return { data: [] };
+  }
+  const codes = [
+    ...new Set(
+      (picks ?? []).flatMap((p) => [p.hold_room_1_code, p.hold_room_2_code]).filter((c): c is string => !!c)
+    ),
+  ];
+  if (!codes.length) return { data: [] };
+  const { data: rooms, error: roomError } = await supabase
+    .from("facilities_live")
+    .select(FACILITY_COLUMNS)
+    .in("facility_code", codes)
+    .not("facility_display", "is", null)
+    .neq("facility_display", "");
+  if (roomError) {
+    console.error("[county_hold_rooms facilities]", roomError);
+    return { data: [] };
+  }
+  const byCode = new Map((rooms as FacilityDetails[]).map((r) => [r.facility_code, r]));
+  return { data: codes.map((c) => byCode.get(c)).filter((r): r is FacilityDetails => !!r) };
+}
+
 export async function getUnknownResultsData(
   state: string,
   countyCodes: string[] | null,
@@ -185,19 +217,10 @@ export async function getUnknownResultsData(
           .in("county_code", orgCodes)
       : Promise.resolve({ data: [], error: null }),
 
-    // Hold rooms in the arrest county itself, named in the "Right after arrest" section.
-    // Same both-fields test as the call-list filter below.
-    countyCodes?.length
-      ? supabase
-          .from("facilities_live")
-          .select(FACILITY_COLUMNS)
-          .in("county_code", countyCodes)
-          .eq("type_grouped", "Hold/Staging")
-          .eq("facility_kind", "field-office hold room")
-          .not("facility_display", "is", null)
-          .neq("facility_display", "")
-          .order("facility_display")
-      : Promise.resolve({ data: [], error: null }),
+    // The hold rooms most people arrested in this county go to first, named in the
+    // "Right after arrest" section. Picked per county in the Sheet (locate_county tab,
+    // loaded as county_hold_rooms); they can be outside the county.
+    countyCodes?.length ? getHoldRooms(countyCodes) : Promise.resolve({ data: [], error: null }),
   ]);
 
   const cfoRow = (
@@ -250,7 +273,7 @@ export async function getUnknownResultsData(
           .neq("facility_display", "");
 
   // Hold rooms are left out of the call list (the "Right after arrest" section names
-  // the ones in the arrest county). Only rows where both type fields say "hold room" are dropped:
+  // the county's picks from county_hold_rooms). Only rows where both type fields say "hold room" are dropped:
   // each field alone also tags real detention centers (e.g. Krome is "Hold/Staging").
   const facResult = await facQuery.or(
     'type_grouped.is.null,facility_kind.is.null,type_grouped.neq."Hold/Staging",facility_kind.neq."field-office hold room"'
@@ -288,4 +311,80 @@ export async function getUnknownResultsData(
   // noLocalArrests needs county-level ICE arrest counts that aren't in Supabase yet;
   // until they are, the "no local arrest records" box never shows.
   return { facilities, fieldOffice, orgs, holdRooms, noLocalArrests: false };
+}
+
+// ── City search (/api/places) ────────────────────────────────────────────────
+// Each state's place names are read once and kept in memory for a few minutes,
+// so the search can match names after normalising them (server/placeMatch.ts),
+// which a database LIKE can't do. A place_county load shows up within
+// PLACE_CACHE_MS.
+
+const PLACE_CACHE_MS = 10 * 60 * 1000;
+const PLACE_PAGE = 1000;
+const PLACE_RESULT_LIMIT = 50;
+
+type StatePlace = { place_display: string; county_codes: string[]; index: NameIndex };
+const placeCache = new Map<string, { at: number; places: Promise<StatePlace[]> }>();
+
+async function loadStatePlaces(state: string): Promise<StatePlace[]> {
+  const rows: { place_display: string; county_code: string; row_source: string | null }[] = [];
+  for (let from = 0; ; from += PLACE_PAGE) {
+    const { data, error } = await supabase
+      .from("place_county")
+      .select("place_display, county_code, row_source")
+      .eq("state", state)
+      .order("id")
+      .range(from, from + PLACE_PAGE - 1);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < PLACE_PAGE) break;
+  }
+
+  // County rows ("Jackson County") exist for mapping, not as cities. Hide them
+  // unless the county has no city of its own, so every county stays pickable.
+  const countiesWithCities = new Set(
+    rows.filter((r) => r.row_source !== "county-fallback").map((r) => r.county_code)
+  );
+  const grouped = new Map<string, string[]>();
+  for (const row of rows) {
+    if (row.row_source === "county-fallback" && countiesWithCities.has(row.county_code)) continue;
+    // Group by place_display so a name in several counties is one entry.
+    const codes = grouped.get(row.place_display) ?? [];
+    if (!codes.includes(row.county_code)) codes.push(row.county_code);
+    grouped.set(row.place_display, codes);
+  }
+  return Array.from(grouped, ([place_display, county_codes]) => ({
+    place_display,
+    county_codes,
+    index: nameIndex(place_display),
+  })).sort((a, b) => a.place_display.localeCompare(b.place_display));
+}
+
+function getStatePlaces(state: string): Promise<StatePlace[]> {
+  const hit = placeCache.get(state);
+  if (hit && Date.now() - hit.at < PLACE_CACHE_MS) return hit.places;
+  const places = loadStatePlaces(state);
+  placeCache.set(state, { at: Date.now(), places });
+  // Don't keep a failed read: the next search tries again.
+  places.catch(() => placeCache.delete(state));
+  return places;
+}
+
+/**
+ * Cities in a state matching what the user typed: names starting with it
+ * first, then names with a later word starting with it, then names matching
+ * only inside a "(County)" label, then names whose words all appear in a
+ * longer query. Alphabetical within each group.
+ */
+export async function searchPlaces(state: string, query: string): Promise<PlaceResult[]> {
+  const places = await getStatePlaces(state);
+  const parsed = parseQuery(query);
+  const byRank: PlaceResult[][] = [[], [], [], []];
+  for (const p of places) {
+    const rank = matchRank(p.index, parsed);
+    if (rank === null) continue;
+    byRank[rank].push({ place_display: p.place_display, county_codes: p.county_codes });
+    if (byRank[0].length >= PLACE_RESULT_LIMIT) break;
+  }
+  return byRank.flat().slice(0, PLACE_RESULT_LIMIT);
 }

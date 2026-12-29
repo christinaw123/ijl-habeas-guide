@@ -91,12 +91,12 @@ FlowState = {
 
 All geographic/facility/organization data comes from Supabase, accessed only through Next.js API routes (the browser never talks to Supabase directly). `server/supabase.ts` and `server/queries.ts` `import "server-only"`, so importing them from frontend code fails the build; frontend code may import types (only) from `server/types.ts`, which holds every API response shape including `PlaceResult`:
 
-- `GET /api/places?state=&q=` — autocomplete city search, grouped by `place_display` with associated `county_codes` (backs `CityCombobox`)
+- `GET /api/places?state=&q=` — autocomplete city search, grouped by `place_display` with associated `county_codes` (backs `CityCombobox`). `searchPlaces` (`server/queries.ts`) keeps each state's names in memory for 10 minutes and matches them with `server/placeMatch.ts`, which ignores accents, apostrophes and punctuation, reads common abbreviations as the full word (St = Saint, Ft = Fort, W = West), finds a name inside a longer query ("The Bronx", "Hot Springs National Park"), and keeps a short `RENAMED` list for names no rule derives (Fort Cavazos → Fort Hood, DC → Washington). That stands in for the Sheet's `place_aliases` tab, which isn't loaded. County rows (`row_source = 'county-fallback'`) are hidden unless the county has no other entry.
 - `GET /api/facilities?state=` — facilities for a detained-state (backs the facility page `Select`)
 - `GET /api/results/known?facilityCode=` — full results bundle for a known facility (facility details, field office, district court, local orgs) via `getResultsData`
 - `GET /api/results/unknown?state=&countyCodes=` — results bundle when the facility is unknown, scoped by county codes or falling back to state-wide
 
-Query logic lives in `server/queries.ts`, which reads from Supabase tables including `facilities_live`, `place_county`, `county_field_office`, `field_offices`, `county_district`, `us_districts_addresses`, `org_county_coverage`, and `local_orgs`. `STATE_ABBREVIATIONS` (`lib/constants/stateAbbreviations.ts`) bridges full state names to the abbreviation-prefixed county codes (e.g. `NE_Lincoln`) used throughout.
+Query logic lives in `server/queries.ts`, which reads from Supabase tables including `facilities_live`, `place_county`, `county_field_office`, `field_offices`, `county_district`, `us_districts_addresses`, `org_county_coverage`, `local_orgs`, and `county_hold_rooms` (the "Right after arrest" hold rooms per arrest county, loaded from the Sheet's `locate_county` tab under a clearer name). `STATE_ABBREVIATIONS` (`lib/constants/stateAbbreviations.ts`) bridges full state names to the abbreviation-prefixed county codes (e.g. `NE_Lincoln`) used throughout.
 
 ### Internationalization (`lib/i18n/`)
 
