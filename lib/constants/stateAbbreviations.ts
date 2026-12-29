@@ -7,6 +7,7 @@ export const STATE_ABBREVIATIONS: Record<string, string> = {
   "Colorado": "CO",
   "Connecticut": "CT",
   "Delaware": "DE",
+  "District of Columbia": "DC",
   "Florida": "FL",
   "Georgia": "GA",
   "Hawaii": "HI",
@@ -49,4 +50,9 @@ export const STATE_ABBREVIATIONS: Record<string, string> = {
   "West Virginia": "WV",
   "Wisconsin": "WI",
   "Wyoming": "WY",
+  // Territories (usTerritories.json), listed in both state dropdowns.
+  "Guam": "GU",
+  "Northern Mariana Islands": "MP",
+  "Puerto Rico": "PR",
+  "U.S. Virgin Islands": "VI",
 };
