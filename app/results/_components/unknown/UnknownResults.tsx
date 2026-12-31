@@ -23,6 +23,8 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
   const [aNumberOpen, setANumberOpen] = useState(false);
   const [facilities, setFacilities] = useState<Facility[] | null>(null);
   const [orgs, setOrgs] = useState<LocalOrg[] | null>(null);
+  const [holdRooms, setHoldRooms] = useState<Facility[] | null>(null);
+  const [noLocalArrests, setNoLocalArrests] = useState(false);
 
   useEffect(() => {
     if (!flow.arrest.state) return;
@@ -35,12 +37,15 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
     }
     fetch(`/api/results/unknown?${params}`)
       .then((r) => (r.ok ? r.json() : { facilities: [], fieldOffice: null, orgs: [] }))
-      .then(({ facilities, orgs }: UnknownResultsData) => {
+      .then(({ facilities, orgs, holdRooms, noLocalArrests }: UnknownResultsData) => {
         setFacilities(facilities.map(toFacility));
         setOrgs(orgs);
+        setHoldRooms((holdRooms ?? []).map(toFacility));
+        setNoLocalArrests(noLocalArrests ?? false);
       })
       .catch(() => {
         setFacilities([]);
+        setHoldRooms([]);
         setOrgs([]);
       });
   }, [flow.arrest.state, flow.arrest.county_codes, flow.arrest.city]);
@@ -78,6 +83,8 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
         {activeTab === "call-facilities" && (
           <CallFacilitiesTab
             facilities={facilities}
+            holdRooms={holdRooms}
+            noLocalArrests={noLocalArrests}
             accordionOpen={accordionOpen}
             onToggleAccordion={() => setAccordionOpen((v) => !v)}
             onNavigate={setActiveTab}
@@ -91,10 +98,7 @@ export default function UnknownResults({ flow }: { flow: FlowState }) {
 
         {/* ── Tab: Get Help ─────────────────────────────────────────── */}
         {activeTab === "get-help" && (
-          <GetHelpTab
-            orgs={orgs}
-            onNavigate={setActiveTab}
-          />
+          <GetHelpTab orgs={orgs} />
         )}
       </ResultsLayout>
 

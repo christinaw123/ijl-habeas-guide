@@ -18,7 +18,12 @@ export default function Footer() {
 
         <p className="font-proxima font-normal text-[14px] leading-5 text-(--ijl-light-purple-200) text-center">
           <span className="font-semibold">{t("footer.org")}</span>{" "}
-          <a href="#" className="font-semibold text-(--ijl-light-gold-200) hover:underline">
+          <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLSerpF7ql4kyrBXOv9j3J8VRtx-G1QLl7tGPwG0CA-acNGnhyQ/viewform"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-(--ijl-light-gold-200) hover:underline"
+          >
             {t("footer.org.link")}
           </a>
         </p>

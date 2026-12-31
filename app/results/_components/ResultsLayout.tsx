@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import BackButton from "@/components/layout/BackButton";
@@ -45,6 +45,12 @@ export default function ResultsLayout<T extends string>({
   const router = useRouter();
   const tablistRef = useRef<HTMLDivElement>(null);
 
+  // Same as QuestionLayout: the page renders after the saved flow loads, too late
+  // for Next's own scroll-to-top, so open the results at the top.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Links at the bottom of a tab switch tabs while the page is scrolled down;
   // bring the tab bar back into view so the new tab starts at its top. Clicks on
   // the tab bar itself leave the page alone (the bar is already on screen).
@@ -88,7 +94,7 @@ export default function ResultsLayout<T extends string>({
             {intro}
           </p>
 
-          {/* Tab bar (scrolls horizontally on narrow screens) */}
+          {/* Tab bar: on phones the tabs split the width and stack icon over label */}
           <div ref={tablistRef} role="tablist" className="mt-6 flex overflow-x-auto border-b border-(--ijl-tab-border)">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
@@ -100,7 +106,7 @@ export default function ResultsLayout<T extends string>({
                   aria-selected={active}
                   onClick={() => onTabChange(tab.id)}
                   className={[
-                    "flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap border-b-4 px-4 py-[18px] font-proxima text-[16px] leading-6 transition-colors sm:px-[30px]",
+                    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-b-4 px-2 py-3 text-center font-proxima text-[16px] leading-6 transition-colors sm:flex-none sm:shrink-0 sm:flex-row sm:gap-2.5 sm:whitespace-nowrap sm:px-[30px] sm:py-[18px]",
                     active
                       ? "border-(--ijl-swirl) font-bold text-(--ijl-purple)"
                       : "border-transparent font-medium text-(--ijl-text-secondary) hover:text-(--ijl-purple)",

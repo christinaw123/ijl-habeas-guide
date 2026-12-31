@@ -220,14 +220,18 @@ export const STRINGS: Record<string, string> = {
   "resultsUnknown.searchOnline.need.country": "Country of birth",
   "resultsUnknown.searchOnline.ice.heading": "Search the ICE Detainee Locator",
   "resultsUnknown.searchOnline.ice.intro":
-    "The ICE Detainee Locator lets you search for people currently held by ICE or CBP. It can take 2 days or more for a newly detained person to show up in the ICE Detainee Locator.",
+    "The ICE Detainee Locator lets you search for people currently held by ICE or CBP.",
+  "resultsUnknown.searchOnline.ice.introBold":
+    "It can take 2 days or more for a newly detained person to show up in the ICE Detainee Locator.",
   "resultsUnknown.searchOnline.ice.tips.label": "Important search tips",
   "resultsUnknown.searchOnline.ice.tips.1":
     "Spell the name exactly as it appears on government documents.",
   "resultsUnknown.searchOnline.ice.tips.2":
-    "Try different spellings or name orders if the first search doesn't work.",
+    "If that does not work, try different spellings.",
   "resultsUnknown.searchOnline.ice.tips.3":
-    "Try each last name separately if they have more than one.",
+    "If the person has more than one first or middle name, try each one separately or change the order.",
+  "resultsUnknown.searchOnline.ice.tips.4":
+    "If the person has more than one last name, try each one separately or change the order.",
   "resultsUnknown.searchOnline.ice.cta": "Open ICE Detainee Locator",
   "resultsUnknown.searchOnline.other.heading": "Other search tools to try",
   "resultsUnknown.searchOnline.vine.heading": "Search VINELink",
@@ -248,41 +252,62 @@ export const STRINGS: Record<string, string> = {
   "resultsUnknown.searchOnline.eoir.intro":
     "The EOIR Automated Case Information System (ACIS) is a search tool provided by the government. If the person has a court date, it shows the date and city. This can tell you what part of the country they are in. It does not show which jail they are in. If the person was moved, the court city may be out of date.",
   "resultsUnknown.searchOnline.eoir.cta": "Open EOIR ACIS",
-  "resultsUnknown.searchOnline.found.title": "Found the person?",
-  "resultsUnknown.searchOnline.found.step1": "Take a screenshot of the search result and save it.",
-  "resultsUnknown.searchOnline.found.step2": "Call the jail to confirm they are there.",
-  "resultsUnknown.searchOnline.found.step3.link": "Select the facility name",
-  "resultsUnknown.searchOnline.found.step3.suffix": "to find legal help and other resources.",
 
   // Call Facilities tab
   "resultsUnknown.callFacilities.heading": "Call jails and detention centers",
-  "resultsUnknown.callFacilities.intro":
-    "People are often first held near where they were arrested. Call the places in order, starting at the top. The person may be moved farther away later.",
+  "resultsUnknown.callFacilities.holdRoom.badge": "Right after arrest",
+  "resultsUnknown.callFacilities.holdRoom.body.prefix": "In this area,",
+  "resultsUnknown.callFacilities.holdRoom.body.almostAll": "almost all",
+  "resultsUnknown.callFacilities.holdRoom.body.middle":
+    "people arrested by ICE are first taken to the",
+  "resultsUnknown.callFacilities.holdRoom.body.suffix":
+    ", and later taken to longer-term detention facilities and jails. Staff at hold rooms usually do not answer the phone.",
+  "resultsUnknown.callFacilities.holdRoom.body.comma": ", the",
+  "resultsUnknown.callFacilities.holdRoom.body.or": "or the",
+  "resultsUnknown.callFacilities.holdRoom.modal.note": "Staff at hold rooms usually do not answer the phone.",
+  "resultsUnknown.callFacilities.holdRoom.modal.caution.title":
+    "Please be careful about going to a hold room or detention facility in person.",
+  "resultsUnknown.callFacilities.holdRoom.modal.caution.body":
+    "Showing up can put you or the person you're looking for at risk. Call first, and talk to a legal help organization before you go.",
+  "resultsUnknown.callFacilities.noLocalArrests":
+    "ICE records list no arrests in this area in the past year. This list is based on people arrested in nearby counties.",
+  "resultsUnknown.callFacilities.showMore": "Show {n} more places",
+  "resultsUnknown.callFacilities.callList.badge": "Starting about 10 hours after arrest",
+  "resultsUnknown.callFacilities.callList.badge.noHoldRoom": "Starting soon after arrest",
+  "resultsUnknown.callFacilities.callList.lead":
+    "Call the places below in order, starting at the top. Keep going down the list until you find the person.",
+  "resultsUnknown.callFacilities.callList.body":
+    "Calling these places is a good option starting at about 10 hours. These are the best places to call between about 14 hours and 30 days after arrest. If you call sooner and don't find the person, they might still be in a hold room. Try again in a few hours.",
+  "resultsUnknown.callFacilities.callList.body.noHoldRoom":
+    "Calling these places is a good option starting soon after arrest. These are the best places to call in the first 30 days after arrest.",
   "resultsUnknown.callFacilities.accordion.title":
     "How to call a detention facility",
-  "resultsUnknown.callFacilities.accordion.intro":
-    "Don't be intimidated by calling a detention facility—you have every right to ask about someone who is being detained.",
+  "resultsUnknown.callFacilities.accordion.rights.1":
+    "You have a right to ask about someone who is being detained.",
+  "resultsUnknown.callFacilities.accordion.rights.2":
+    "You do not have to give your name, immigration status, or any personal information.",
+  "resultsUnknown.callFacilities.accordion.rights.3":
+    "Staff may only speak English. If you can, ask someone who speaks English to call with you.",
   "resultsUnknown.callFacilities.accordion.whatToSay": "What to say:",
   "resultsUnknown.callFacilities.accordion.script":
-    "“Hello, I am looking for information about [full name]. Is this person currently being detained at your facility?”",
+    "“Hello. I am looking for someone ICE arrested. Can you check if they are at your facility? I have their name and date of birth.”",
   "resultsUnknown.callFacilities.accordion.tips.label": "Tips for the call:",
   "resultsUnknown.callFacilities.accordion.tips.1":
-    "Have the person's full name, date of birth, and A-number (if you know it) ready.",
+    "Have ready: their full name, date of birth, A-number (if you know it), and other ways their name might be spelled.",
   "resultsUnknown.callFacilities.accordion.tips.2":
-    "The facility may only confirm if someone is there—they may not give you other details.",
+    "If they are there, ask: How can I talk to them? How can I send money?",
   "resultsUnknown.callFacilities.accordion.tips.3":
-    "If they're not at that facility, ask if they know where the person might have been transferred.",
-  "resultsUnknown.callFacilities.accordion.tips.4":
-    "Be polite and patient—staff may be busy or have limited information.",
-  "resultsUnknown.callFacilities.accordion.rights.title": "Know your rights",
-  "resultsUnknown.callFacilities.accordion.rights.1":
-    "You do not need to give your own name or any personal information to ask if someone is detained.",
-  "resultsUnknown.callFacilities.accordion.rights.2":
-    "Facility staff cannot ask for your immigration status.",
+    "If they are not there, ask: Were they here before? Where did they go?",
+  "resultsUnknown.callFacilities.accordion.tips.4": "Staff may be busy. Stay calm and polite.",
+  "resultsUnknown.callFacilities.accordion.noAnswer.title": "If there's no answer",
+  "resultsUnknown.callFacilities.accordion.noAnswer.body":
+    "Look for other phone numbers on the jail's website. Or call the next place on the list.",
   "resultsUnknown.callFacilities.noResults": "No facilities found for this area.",
-  "resultsUnknown.callFacilities.notFound.title": "Didn't find the person?",
-  "resultsUnknown.callFacilities.notFound.link": "Search online",
-  "resultsUnknown.callFacilities.notFound.suffix": "for more ways to find them.",
+  "resultsUnknown.callFacilities.notFound.title": "More than 30 days since the arrest?",
+  "resultsUnknown.callFacilities.notFound.prefix":
+    "The person may have been released, deported, or moved farther away. Keep calling down this list, and also try",
+  "resultsUnknown.callFacilities.notFound.link": "Search Online",
+  "resultsUnknown.callFacilities.notFound.suffix": ".",
   "resultsUnknown.callFacilities.found.title": "Found the person?",
   "resultsUnknown.callFacilities.found.link": "Select the facility name",
   "resultsUnknown.callFacilities.found.suffix": "to find legal help and other resources.",
@@ -316,7 +341,6 @@ export const STRINGS: Record<string, string> = {
     "You can still search using their full name, country of birth, and date of birth.",
 
   // Shared nav labels
-  "resultsUnknown.nav.back": "Back",
 
   // Learn pages — bonds and habeas corpus
   "learn.back": "Back",

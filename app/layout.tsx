@@ -29,8 +29,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       >
         <LanguageProvider>
           <SelectScrollFix />
-          <Header />
-          <main className="flex-1 flex flex-col">{children}</main>
+          {/* Header + page fill at least the screen, so the footer starts below the fold */}
+          <div className="flex min-h-dvh flex-col">
+            <Header />
+            <main className="flex-1 flex flex-col">{children}</main>
+          </div>
           <Footer />
         </LanguageProvider>
         <Analytics />

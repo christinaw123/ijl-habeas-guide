@@ -48,7 +48,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 MYMEMORY_EMAIL=          # optional; raises the npm run translate daily limit from ~1,000 to ~10,000 words
 ```
-The Supabase project is on the free tier, which auto-pauses after 7 days of inactivity. `.github/workflows/supabase-keep-alive.yml` pings it every 6 days to prevent that.
+The Supabase project is on the Pro plan (upgraded December 2026), so it doesn't auto-pause and has daily backups. There is no keep-alive job.
 
 ## Architecture
 
@@ -99,12 +99,12 @@ FlowState = {
 
 All geographic/facility/organization data comes from Supabase, accessed only through Next.js API routes (the browser never talks to Supabase directly). `server/supabase.ts` and `server/queries.ts` `import "server-only"`, so importing them from frontend code fails the build; frontend code may import types (only) from `server/types.ts`, which holds every API response shape including `PlaceResult`:
 
-- `GET /api/places?state=&q=` — autocomplete city search, grouped by `place_display` with associated `county_codes` (backs `CityCombobox`)
-- `GET /api/facilities?state=` — facilities for a detained-state (backs the facility page `Select`)
+- `GET /api/places?state=&q=` — autocomplete city search, grouped by `place_display` with associated `county_codes` (backs `CityCombobox`). `searchPlaces` (`server/queries.ts`) keeps each state's names in memory for 10 minutes and matches them with `server/placeMatch.ts`, which ignores accents, apostrophes and punctuation, reads common abbreviations as the full word (St = Saint, Ft = Fort, W = West), finds a name inside a longer query ("The Bronx", "Hot Springs National Park"), and keeps a short `RENAMED` list for names no rule derives (Fort Cavazos → Fort Hood, DC → Washington). That stands in for the Sheet's `place_aliases` tab, which isn't loaded. County rows (`row_source = 'county-fallback'`) are hidden unless the county has no other entry.
+- `GET /api/facilities?state=` — facilities for a detained-state (backs the facility page dropdown). Hold rooms (`facility_kind = 'Hold'`, the Sheet's marker) are left out here and in the unknown view's call list, so a state whose only facilities are hold rooms (Delaware, Puerto Rico, the Virgin Islands) has none to pick, like DC; people can still type a name.
 - `GET /api/results/known?facilityCode=` — full results bundle for a known facility (facility details, field office, district court, local orgs) via `getResultsData`
 - `GET /api/results/unknown?state=&countyCodes=` — results bundle when the facility is unknown, scoped by county codes or falling back to state-wide
 
-Query logic lives in `server/queries.ts`, which reads from Supabase tables including `facilities_live`, `place_county`, `county_field_office`, `field_offices`, `county_district`, `us_districts_addresses`, `org_county_coverage`, and `local_orgs`. `STATE_ABBREVIATIONS` (`lib/constants/stateAbbreviations.ts`) bridges full state names to the abbreviation-prefixed county codes (e.g. `NE_Lincoln`) used throughout.
+Query logic lives in `server/queries.ts`, which reads from Supabase tables including `facilities_live`, `place_county`, `county_field_office`, `field_offices`, `county_district`, `us_districts_addresses`, `org_county_coverage`, `local_orgs`, and `county_hold_rooms` (the "Right after arrest" hold rooms per arrest county, loaded from the Sheet's `locate_county` tab under a clearer name). `STATE_ABBREVIATIONS` (`lib/constants/stateAbbreviations.ts`) bridges full state names to the abbreviation-prefixed county codes (e.g. `NE_Lincoln`) used throughout.
 
 ### Internationalization (`lib/i18n/`)
 
@@ -129,7 +129,7 @@ i18n is implemented, not just a UI stub:
 ### UI Components
 
 - `components/ui/select.tsx` — Radix UI `@radix-ui/react-select` wrapper, used only by `LanguageToggle`; `components/ui/select-scroll-fix.tsx` undoes Radix's body scroll lock
-- `components/ui/search-combobox.tsx` — hand-rolled accessible type-to-filter combobox (not Radix) with keyboard nav; used for the facility field and wrapped by `state-combobox.tsx` (options from `lib/constants/usStates.json`). Also exports `FIELD_INPUT_CLASS`, the shared text-field style. `components/ui/city-combobox.tsx` is the same pattern but fetches from `/api/places` as you type. Comboboxes take an `id` so the field's visible `<label htmlFor>` names them.
+- `components/ui/search-combobox.tsx` — hand-rolled accessible type-to-filter combobox (not Radix) with keyboard nav; used for the facility field and wrapped by `state-combobox.tsx` (options from `lib/constants/usStates.json`, the 50 states plus DC, and `usTerritories.json`, the four territories with ICE facilities; every name needs an entry in `STATE_ABBREVIATIONS`). Also exports `FIELD_INPUT_CLASS`, the shared text-field style. `components/ui/city-combobox.tsx` is the same pattern but fetches from `/api/places` as you type. Comboboxes take an `id` so the field's visible `<label htmlFor>` names them.
 - `components/ui/button.tsx` — shared `Button` plus `GOLD_PILL_CLASS`/`GOLD_PILL_HOVER_CLASS` (the gold pill CTA used by "Get Started" and "Continue"); `components/ui/spinner.tsx` — in-flight loading indicator
 - `components/layout/QuestionLayout.tsx` — shared frame for `/arrest`, `/detention`, `/facility`: back link, icon + heading, centered 600px card, Continue button. Also exports `QuestionField` (label + input), `QuestionError`, and `QuestionHelp` (the "Don't see the …?" link that reveals a help panel)
 - `components/layout/` — `Header`, `Footer`, `LanguageToggle`, `BackButton`, and `Container` (the 832px content column; header, back bar and homepage hero all use it so the logo, back link and hero text line up)

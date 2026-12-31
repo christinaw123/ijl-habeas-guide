@@ -1,6 +1,6 @@
 "use client";
 
-import QuestionLayout, { QuestionError, QuestionField, QuestionHelp } from "@/components/layout/QuestionLayout";
+import QuestionLayout, { QuestionError, QuestionField } from "@/components/layout/QuestionLayout";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useFlowState } from "@/lib/flow/useFlowState";
@@ -15,7 +15,6 @@ export default function ArrestPage() {
   const router = useRouter();
   const { flow, setFlow, hydrated } = useFlowState();
   const [touched, setTouched] = useState(false);
-  const [showCityHelp, setShowCityHelp] = useState(false);
   const { t } = useLanguage();
 
   if (!hydrated) return null;
@@ -44,13 +43,10 @@ export default function ArrestPage() {
         // Not every place is in the list; point people to the nearest one
         // instead of adding a free-text field.
         stateAbbr && (
-          <QuestionHelp
-            linkLabel={t("arrest.help.cityNotListed")}
-            open={showCityHelp}
-            onOpen={() => setShowCityHelp(true)}
-          >
-            <p>{t("arrest.help.cityNotListed.note")}</p>
-          </QuestionHelp>
+          <p className="pt-6 text-center font-proxima text-sm text-(--ijl-accent)">
+            <span className="font-semibold">{t("arrest.help.cityNotListed")}</span>{" "}
+            {t("arrest.help.cityNotListed.note")}
+          </p>
         )
       }
     >
