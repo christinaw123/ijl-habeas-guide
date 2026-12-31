@@ -15,6 +15,12 @@ import type {
   UnknownResultsData,
 } from "./types";
 
+// The Sheet of Record marks hold rooms with facility_kind = "Hold" (not type_grouped, which
+// also tags staging sites like Alexandria and misses rooms set by hand). Hold rooms have no
+// public number, so they're left out of the facility dropdown and the call list; the
+// "Right after arrest" section names the county's picks from county_hold_rooms instead.
+const NOT_HOLD_ROOM = 'facility_kind.is.null,facility_kind.neq."Hold"';
+
 const FACILITY_COLUMNS =
   "facility_code, facility_display, address_standardized, city, state, zip, county_code, ICE_url, facility_url, display_telephone_number, flag_generic_fo_url, latitude, longitude";
 
@@ -32,6 +38,7 @@ export async function getFacilitiesByState(state: string): Promise<Facility[]> {
     .from("facilities_live")
     .select("facility_code, facility_display")
     .eq("state", stateAbbr)
+    .or(NOT_HOLD_ROOM)
     .not("facility_code", "is", null)
     .not("facility_display", "is", null)
     .neq("facility_display", "")
@@ -272,12 +279,7 @@ export async function getUnknownResultsData(
           .not("facility_display", "is", null)
           .neq("facility_display", "");
 
-  // Hold rooms are left out of the call list (the "Right after arrest" section names
-  // the county's picks from county_hold_rooms). Only rows where both type fields say "hold room" are dropped:
-  // each field alone also tags real detention centers (e.g. Krome is "Hold/Staging").
-  const facResult = await facQuery.or(
-    'type_grouped.is.null,facility_kind.is.null,type_grouped.neq."Hold/Staging",facility_kind.neq."field-office hold room"'
-  );
+  const facResult = await facQuery.or(NOT_HOLD_ROOM);
   if (facResult.error) console.error("getUnknownResultsData facilities error:", facResult.error);
 
   const orgs: LocalOrg[] = [];
