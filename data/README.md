@@ -11,6 +11,7 @@ The site's reference data (facilities, field offices, courts, local orgs, county
 | `publish_place_county.py` | Loads the `place_county` tab (named rows only, the live table's six columns) into `place_county`. |
 | `publish_hold_rooms.py` | Loads the hold-room columns of the `locate_county` tab into **`county_hold_rooms`**. The table has a different name from the tab on purpose: it holds only the hold-room picks per arrest county, and "locate_county" didn't say that. |
 | `publish_facilities.py` | Loads the `facility` tab into `facilities_published` (only the live table's columns; the site reads it through the `facilities_live` view). Replaces the table to match the Sheet. |
+| `train_call_sort.py` | Builds the "facilities to call" order for every dropdown place from DDP arrests and the Sheet, and replaces the `call_order` table with `--push`. A dry run prints coverage and a backtest. Re-run after loading a new facility tab or place list. |
 | `make_publish.py`, `publish_to_supabase.py` | Build the family-facing publish CSV from the master sheet and upsert it. |
 | `update_xlsx/` | Sheet of Record versions, backups and preview CSVs. **Gitignored.** |
 | `parquets/` | ICE arrest/detention data and the analysis used to rank the "facilities to call" list. **Gitignored.** |

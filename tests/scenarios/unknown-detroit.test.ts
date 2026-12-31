@@ -7,16 +7,16 @@ import type { PlaceResult, UnknownResultsData } from "@/server/types";
 // "Do you know where they're held?". The "facilities to call" list is the API's `facilities`
 // array, rendered in the same order (UnknownResults does not re-sort it).
 //
-// Expected answer, from the Deportation Data Project records (data/parquets/_bt.duckdb, tables
-// arr_q + loc_q). Detroit is Michigan's busiest arrest city (1,826 arrests, Oct 2022–Jul 2026).
-// Of the 103 Detroit arrests booked in 2026Q3 (after the learned call order's 2026Q2 training
-// cutoff, so held out), the share held at each facility was:
-//   North Lake Correctional Facility (NRLKCMI)   85% at 6h, 85% at 24h, 85% at 72h
-//   Calhoun County Correctional (CALHOMI)        11% / 11% / 12%
-//   St. Clair County (STCLAMI)                    4% /  4% /  2%
-// 2026Q2 shows the same pattern (190 of 238 at 6h in North Lake). North Lake is ~200 miles from
-// Detroit, so the old distance-only sort put it below the top 12. Re-check this expectation
-// whenever the call order is retrained.
+// Expected answer, from the Deportation Data Project release 539c44a (arrests joined to Detroit
+// by census place code 2622000; stints from data/parquets/_bt.duckdb), via data/train_call_sort.py.
+// Detroit had 1,223 arrests in the 12 months to Aug 5, 2026. Of the 230 Detroit arrests from
+// May 5 to Aug 2, 2026 held in a ranked facility (the trainer's held-out backtest window), the
+// share held at each facility was:
+//   North Lake Correctional Facility (NRLKCMI)   79% at 6h, 80% at 24h, 80% at 72h
+//   Calhoun County Correctional (CALHOMI)        17% / 17% / 17%
+//   St. Clair County (STCLAMI)                    4% /  4% /  3%
+// North Lake is ~175 miles from Detroit, so the old distance-only sort put it 9th. Re-check this
+// expectation whenever the call order is retrained.
 const STATE = "Michigan";
 const STATE_ABBR = "MI";
 const CITY = "Detroit";
